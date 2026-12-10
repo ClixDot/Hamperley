@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shop Gift Hampers by Occasion | Hamperley</title>
+  <meta name="description" content="Shop Hamperley gift hampers by occasion: birthday, anniversary, engagement, wedding, pregnancy and chocolate. Filter by For Her, For Him and price, then order on WhatsApp.">
+  <meta name="theme-color" content="#f5e3de">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Shop Gift Hampers | Hamperley">
+  <meta property="og:image" content="assets/img/birthday-her.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Unbounded:wght@300;400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    try { if (sessionStorage.getItem('hl-visited') || matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('no-loader');
+      if (sessionStorage.getItem('hl-curtain')) document.documentElement.classList.add('curtain-cover'); } catch (e) {}
+  </script>
+  <style>.curtain-cover .curtain{transform:scaleY(1)}</style>
+</head>
+<body data-page="shop">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="loader" aria-hidden="true">
+    <svg class="loader__ribbon" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <path d="M-40 640 C 240 520, 420 760, 720 600 S 1180 380, 1480 470"/>
+      <path d="M-40 700 C 300 600, 460 820, 760 660 S 1200 450, 1480 540" style="opacity:.4"/>
+    </svg>
+    <div class="loader__inner">
+      <img class="loader__logo" src="assets/logo.svg" alt="" width="360" height="156">
+      <div class="loader__bar"><span></span></div>
+      <p class="loader__tag">Gifts &middot; Bouquets &middot; Surprises</p>
+    </div>
+  </div>
+  <div class="curtain" aria-hidden="true"></div>
+
+  <main id="main">
+    <!-- ============ LISTING VIEW ============ -->
+    <div id="listing">
+      <section class="shop-hero" aria-labelledby="shop-title">
+        <div class="wrap shop-hero__grid">
+          <div>
+            <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Shop</span></nav>
+            <h1 id="shop-title"><span class="line-a">The Hamper</span> <em>Edit</em></h1>
+            <p class="lede">Choose an occasion, choose who it&rsquo;s for, set your budget. Every hamper is hand-wrapped and ordered in a few taps on WhatsApp.</p>
+          </div>
+          <div class="shop-hero__strip" aria-hidden="true">
+            <figure><img src="assets/img/birthday-her.webp" alt="" width="640" height="340" style="object-position:62% 50%"></figure>
+            <figure><img src="assets/img/engagement-him.webp" alt="" width="644" height="292"></figure>
+            <figure><img src="assets/img/chocolate.webp" alt="" width="492" height="252"></figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap" aria-label="Occasions" style="padding-top:.6rem">
+        <div class="occ-rail" id="occ-rail" role="group" aria-label="Filter by occasion"></div>
+      </section>
+
+      <div class="filters" id="filters">
+        <div class="wrap filters__inner">
+          <div class="filters__group filters__group--gender">
+            <span class="filters__label" id="gender-label">Gift for</span>
+            <div class="seg" id="seg-gender" role="group" aria-labelledby="gender-label"><span class="seg__pill" aria-hidden="true"></span></div>
+          </div>
+          <div class="filters__group filters__group--price price" id="price-bar">
+            <span class="filters__label">Price</span>
+          </div>
+          <div class="filters__end">
+            <div class="select">
+              <label for="sort" class="sr-only">Sort by</label>
+              <select id="sort">
+                <option value="featured">Sort: Featured</option>
+                <option value="low">Price: Low to High</option>
+                <option value="high">Price: High to Low</option>
+              </select>
+            </div>
+            <button class="btn btn--ghost btn--sm filters__toggle" type="button" id="open-sheet" aria-haspopup="dialog">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke-linecap="round"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+              Filters <span id="filter-count"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <section class="wrap" aria-labelledby="results-title" style="padding-bottom:var(--section)">
+        <div class="results-head">
+          <h2 id="results-title">All <em>hampers</em></h2>
+          <p class="results-count" id="results-count" aria-live="polite"></p>
+        </div>
+        <div class="active-filters" id="active-filters"></div>
+        <div class="grid" id="grid"></div>
+
+        <aside class="bespoke" aria-labelledby="bespoke-title">
+          <svg class="deco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/></svg>
+          <div>
+            <h2 id="bespoke-title">Dreaming of something <span class="script">custom?</span></h2>
+            <p>Tell us who it&rsquo;s for, your budget and the moment. We&rsquo;ll curate a hamper around them.</p>
+          </div>
+          <a class="btn btn--light" id="bespoke-cta" href="#" target="_blank" rel="noopener" data-magnetic>Plan it on WhatsApp <span class="arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        </aside>
+      </section>
+    </div>
+
+    <!-- ============ PRODUCT DETAIL VIEW ============ -->
+    <div id="pdp" hidden></div>
+  </main>
+
+  <!-- Mobile filter sheet -->
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet__scrim" data-close-sheet></div>
+    <div class="sheet__panel">
+      <div class="sheet__grip" aria-hidden="true"></div>
+      <div class="sheet__head"><h2 id="sheet-title">Filters</h2><button class="icon-btn" type="button" data-close-sheet aria-label="Close filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg></button></div>
+      <div class="sheet__sec"><span class="filters__label">Gift for</span><div class="sheet__chips" id="sheet-gender" role="group" aria-label="Gift for"></div></div>
+      <div class="sheet__sec"><span class="filters__label">Occasion</span><div class="sheet__chips" id="sheet-occ" role="group" aria-label="Occasion"></div></div>
+      <div class="sheet__sec"><span class="filters__label">Price range</span><div class="price" id="price-sheet"></div></div>
+      <div class="sheet__sec"><label class="filters__label" for="sort-sheet">Sort by</label><div class="select"><select id="sort-sheet" style="width:100%"><option value="featured">Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select></div></div>
+      <div class="sheet__foot"><button class="btn btn--ghost" type="button" data-clear>Clear all</button><button class="btn" type="button" data-close-sheet id="sheet-apply">Show hampers</button></div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/products.js" defer></script>
+  <script src="assets/js/logo.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/shop.js" defer></script>
+</body>
+</html>

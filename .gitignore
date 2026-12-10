@@ -1,0 +1,16 @@
+# Dependencies & builds
+node_modules/
+dist/
+.vite/
+
+# Third-party design references (not ours to publish)
+designs/
+
+# Editor / OS / local
+.claude/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
