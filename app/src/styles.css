@@ -3340,3 +3340,21 @@ html.menu-open body .header--lux .header__search-m { color: var(--ivory); backgr
 }
 .mm__nav + .mm__foot { margin-top: auto; }
 @media (max-width: 900px) { body .header--lux .header__search-m svg { width: 21px; height: 21px; } }
+
+/* ==========================================================================
+   NAV LINKS — active page keeps its pill on hover, in every navbar state
+   ========================================================================== */
+/* frosted bar (other pages / scrolled) */
+body .header--lux .header__nav a[aria-current="page"],
+body .header--lux .header__nav a[aria-current="page"]:hover { background: var(--espresso) !important; color: var(--ivory) !important; }
+body .header--lux .header__nav a:not([aria-current="page"]):hover { background: rgba(255,255,255,.8); color: var(--espresso); }
+
+/* liquid glass over dark hero slides */
+body .header--lux.on-hero .header__nav a[aria-current="page"],
+body .header--lux.on-hero .header__nav a[aria-current="page"]:hover { background: rgba(255,252,248,.95) !important; color: var(--espresso) !important; }
+body .header--lux.on-hero .header__nav a:not([aria-current="page"]):hover { background: rgba(255,255,255,.16); color: var(--ivory); }
+
+/* liquid glass over the light hero slide */
+body.hero-light .header--lux.on-hero .header__nav a[aria-current="page"],
+body.hero-light .header--lux.on-hero .header__nav a[aria-current="page"]:hover { background: var(--espresso) !important; color: var(--ivory) !important; }
+body.hero-light .header--lux.on-hero .header__nav a:not([aria-current="page"]):hover { background: rgba(255,255,255,.85); color: var(--espresso); }
