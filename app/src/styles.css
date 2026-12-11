@@ -3358,3 +3358,8 @@ body .header--lux.on-hero .header__nav a:not([aria-current="page"]):hover { back
 body.hero-light .header--lux.on-hero .header__nav a[aria-current="page"],
 body.hero-light .header--lux.on-hero .header__nav a[aria-current="page"]:hover { background: var(--espresso) !important; color: var(--ivory) !important; }
 body.hero-light .header--lux.on-hero .header__nav a:not([aria-current="page"]):hover { background: rgba(255,255,255,.85); color: var(--espresso); }
+
+/* Size switch: description and "What's inside" items fade in when a size is picked */
+@keyframes tierIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tier-swap { display: inline; animation: tierIn .45s var(--ease) both; }
+.tier-list > li { animation: tierIn .45s var(--ease) both; }

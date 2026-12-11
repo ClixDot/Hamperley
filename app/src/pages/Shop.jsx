@@ -6,6 +6,9 @@ import { Arrow, Close, GiftArt, Sliders, WhatsApp } from '../components/Icons.js
 import { useSite } from '../components/SiteContext.jsx';
 import { CONFIG } from '../data/config.js';
 import { OCCASIONS, PRODUCTS } from '../data/products.js';
+
+/* Occasions that belong to a gender filter. An occasion without `for` suits everyone. */
+const occasionsFor = (g) => OCCASIONS.filter((o) => g === 'all' || !o.for || o.for.includes(g));
 import { inr, sizeById, fromPrice, occasionById, waLink, helloWA, setMeta, prefersReducedMotion } from '../lib/helpers.js';
 import { gsap, useScrollAnimations } from '../lib/anim.js';
 
@@ -264,6 +267,9 @@ export default function Shop() {
   const commitTimer = useRef(null);
 
   const update = (patch) => setSp(toParams({ ...s, ...patch }), { replace: true });
+  // Switching For Her / For Him clears an occasion that doesn't belong to the new choice.
+  const pickFor = (g) => update({ for: g, ...(s.occasion !== 'all' && !occasionsFor(g).some((o) => o.id === s.occasion) ? { occasion: 'all' } : {}) });
+  const visibleOcc = occasionsFor(s.for);
   const min = draftPrice ? draftPrice[0] : s.min;
   const max = draftPrice ? draftPrice[1] : s.max;
   // Dragging: the slider + label update instantly; products refresh once the handle settles.
@@ -368,7 +374,7 @@ export default function Shop() {
           <ShopBanners onAction={(a) => {
             const toCatalog = () => document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
             if (a === 'all') { update({ for: 'all', occasion: 'all' }); toCatalog(); }
-            else if (a === 'him') { update({ for: 'him' }); toCatalog(); }
+            else if (a === 'him') { pickFor('him'); toCatalog(); }
             else if (a === 'parfum') window.open(waLink(`Hello ${CONFIG.brand}! I’d like to know more about the Hamperley Eau de Parfum gift box.`), '_blank', 'noopener');
             else if (a === 'custom') window.open(waLink(`Hello ${CONFIG.brand}! I’d like a custom hamper. Here’s what I have in mind:`), '_blank', 'noopener');
           }} />
@@ -385,7 +391,7 @@ export default function Shop() {
             <p>Tap an occasion to filter the collection below.</p>
           </div>
           <div className="cats__row sh-cats__row" role="group" aria-label="Filter by occasion">
-            {OCCASIONS.map((o, i) => {
+            {visibleOcc.map((o) => { const i = OCCASIONS.indexOf(o);
               const n = PRODUCTS.filter((p) => p.occasion === o.id).length;
               const on = s.occasion === o.id;
               return (
@@ -409,7 +415,7 @@ export default function Shop() {
           <div className="fx__bar">
             <div className="fx__group fx__group--gender">
               <span className="fx__label" id="gender-label">Gift for</span>
-              <GenderSeg value={s.for} onChange={(v) => update({ for: v })} />
+              <GenderSeg value={s.for} onChange={pickFor} />
             </div>
             <span className="fx__sep" aria-hidden="true" />
             <PricePicker min={min} max={max} onChange={onPrice} onPreset={onPreset} />
@@ -476,12 +482,12 @@ export default function Shop() {
             <div className="sheet__head"><h2 id="sheet-title">Filters</h2><button className="icon-btn" type="button" aria-label="Close filters" onClick={closeSheet}><Close /></button></div>
             <div className="sheet__sec"><span className="filters__label">Gift for</span>
               <div className="sheet__chips" role="group" aria-label="Gift for">
-                {GENDERS.map((g) => <button key={g.id} className="chip" type="button" aria-pressed={s.for === g.id} onClick={() => update({ for: g.id })}>{g.label}</button>)}
+                {GENDERS.map((g) => <button key={g.id} className="chip" type="button" aria-pressed={s.for === g.id} onClick={() => pickFor(g.id)}>{g.label}</button>)}
               </div>
             </div>
             <div className="sheet__sec"><span className="filters__label">Occasion</span>
               <div className="sheet__chips" role="group" aria-label="Occasion">
-                {[{ id: 'all', name: 'All' }, ...OCCASIONS].map((o) => <button key={o.id} className="chip" type="button" aria-pressed={s.occasion === o.id} onClick={() => update({ occasion: o.id })}>{o.name}</button>)}
+                {[{ id: 'all', name: 'All' }, ...visibleOcc].map((o) => <button key={o.id} className="chip" type="button" aria-pressed={s.occasion === o.id} onClick={() => update({ occasion: o.id })}>{o.name}</button>)}
               </div>
             </div>
             <div className="sheet__sec"><span className="filters__label">Price range</span>

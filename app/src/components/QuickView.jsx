@@ -3,10 +3,9 @@ import { useSite } from './SiteContext.jsx';
 import Media from './Media.jsx';
 import { Close, WhatsApp, Arrow, ArrowLeft } from './Icons.jsx';
 import { CONFIG } from '../data/config.js';
-import { productBySlug, occasionById, sizeById, forLabel, inr, waLink, prefersReducedMotion } from '../lib/helpers.js';
+import { productBySlug, occasionById, sizeById, forLabel, inr, waLink, prefersReducedMotion, tierContent } from '../lib/helpers.js';
 import { gsap } from '../lib/anim.js';
 
-const RIBBON_HEX = { 'Blush Pink': '#f2c4c0', Ivory: '#f7efe3', 'Dusty Rose': '#c4857e', Espresso: '#3a241d' };
 
 /** Product quick view: a premium pop-up with everything needed to choose and order a hamper. */
 export default function QuickView() {
@@ -20,7 +19,6 @@ function QuickViewPanel({ p, close, openOrder }) {
   const o = occasionById(p.occasion);
   const [size, setSize] = useState(p.sizes.includes('signature') ? 'signature' : p.sizes[0]);
   const [qty, setQty] = useState(1);
-  const [ribbon, setRibbon] = useState('');
   const [message, setMessage] = useState('');
   const panel = useRef(null);
   const scrim = useRef(null);
@@ -28,6 +26,7 @@ function QuickViewPanel({ p, close, openOrder }) {
   const closing = useRef(false);
   const rm = prefersReducedMotion();
   const sz = sizeById(size);
+  const tc = tierContent(p, size); // description + items for the chosen size
 
   /* Gallery views: real photos when a product has several; otherwise the full shot plus two detail crops of it. */
   const views = p.images.length > 1
@@ -88,7 +87,7 @@ function QuickViewPanel({ p, close, openOrder }) {
   };
 
   const setQ = (v) => setQty(Math.max(1, Math.min(50, v || 1)));
-  const order = () => doClose(() => openOrder(p.slug, { size, qty, ribbon, message: message.trim() }));
+  const order = () => doClose(() => openOrder(p.slug, { size, qty, message: message.trim() }));
 
   return (
     <div className="qv" role="dialog" aria-modal="true" aria-labelledby="qv-title" onKeyDown={onKeyDown}>
@@ -132,7 +131,7 @@ function QuickViewPanel({ p, close, openOrder }) {
           <span className="qv__eyebrow qv__anim">{o.title}</span>
           <h2 id="qv-title" className="qv__anim">{p.name}</h2>
           <div className="qv__price qv__anim"><strong>{inr(sz.price)}</strong><span>starting price · {sz.label}</span></div>
-          <p className="qv__desc qv__anim">{p.description}</p>
+          <p className="qv__desc qv__anim"><span className="tier-swap" key={size}>{tc.description}</span></p>
 
           <div className="qv__block qv__anim">
             <span className="qv__label" id="qv-size">Size</span>
@@ -150,19 +149,7 @@ function QuickViewPanel({ p, close, openOrder }) {
 
           <div className="qv__block qv__anim">
             <span className="qv__label">What’s inside</span>
-            <ul className="qv__includes">{p.includes.map((i) => <li key={i}>{i}</li>)}</ul>
-          </div>
-
-          <div className="qv__block qv__anim">
-            <span className="qv__label" id="qv-ribbon">Ribbon colour</span>
-            <div className="qv__swatches" role="radiogroup" aria-labelledby="qv-ribbon" onKeyDown={radioKeys}>
-              {CONFIG.ribbons.map((r, i) => (
-                <button key={r} type="button" role="radio" aria-checked={ribbon === r} tabIndex={ribbon ? (ribbon === r ? 0 : -1) : (i === 0 ? 0 : -1)}
-                  onClick={() => setRibbon(ribbon === r ? '' : r)} title={r}>
-                  <i style={{ background: RIBBON_HEX[r] || '#eee' }} /><span>{r}</span>
-                </button>
-              ))}
-            </div>
+            <ul className="qv__includes tier-list" key={size} aria-live="polite">{tc.includes.map((i, n) => <li key={i} style={{ animationDelay: `${n * 45}ms` }}>{i}</li>)}</ul>
           </div>
 
           <div className="qv__block qv__anim">

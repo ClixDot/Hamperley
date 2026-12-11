@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSite } from './SiteContext.jsx';
 import { Close, Arrow, Info, WhatsApp } from './Icons.jsx';
 import { CONFIG } from '../data/config.js';
-import { productBySlug, sizeById, occasionById, forLabel, inr, waLink, prefersReducedMotion } from '../lib/helpers.js';
+import { productBySlug, sizeById, occasionById, forLabel, inr, waLink, prefersReducedMotion, tierContent } from '../lib/helpers.js';
 import { gsap } from '../lib/anim.js';
 
 const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
@@ -24,9 +24,9 @@ export function buildMessage(p, f) {
     `*Product:* ${p.name}`,
     `*Occasion:* ${occasionById(p.occasion).title} (${forLabel(p)})`,
     `*Size:* ${sz.label}, from ${inr(sz.price)}`,
+    `*Includes (${sz.label}):* ${tierContent(p, f.size).includes.join(', ')}`,
     `*Quantity:* ${f.qty}`,
     `*Estimated total:* from ${inr(sz.price * f.qty)}`,
-    f.ribbon ? `*Ribbon colour:* ${f.ribbon}` : null,
     `*Product link:* ${link}`,
     '',
     `*Name:* ${f.name}`,
@@ -65,7 +65,6 @@ export default function OrderModal() {
       name: prev?.name || '', phone: prev?.phone || '', location: prev?.location || '', date: prev?.date || '', notes: '',
       size: order.preset.size || product.sizes[0],
       qty: order.preset.qty || 1,
-      ribbon: order.preset.ribbon || '',
       message: order.preset.message || ''
     }));
     document.body.style.overflow = 'hidden';
@@ -171,11 +170,6 @@ export default function OrderModal() {
                 <input {...aria('date')} type="date" min={todayISO()} value={form.date} onChange={set('date')} required />) })}
               {Field({ name: 'location', label: 'Delivery location', req: true, full: true, err: 'Please add where the hamper should go.', children: (
                 <input {...aria('location')} autoComplete="street-address" maxLength={200} placeholder="Area, city and pincode" value={form.location} onChange={set('location')} required />) })}
-              {Field({ name: 'ribbon', label: 'Ribbon colour preference', full: true, children: (
-                <select {...aria('ribbon')} value={form.ribbon} onChange={set('ribbon')}>
-                  <option value="">No preference</option>
-                  {CONFIG.ribbons.map((r) => <option key={r}>{r}</option>)}
-                </select>) })}
               {Field({ name: 'message', label: 'Gift message for the card', full: true, children: (<>
                 <textarea {...aria('message')} maxLength={250} placeholder="Write the words you’d like on the card…" value={form.message} onChange={set('message')} />
                 <span className="count">{form.message.length}/250</span></>) })}
@@ -189,7 +183,7 @@ export default function OrderModal() {
               <div className="summary"><dl>
                 {[
                   ['Hamper', `${product.name} (${sz.label})`], ['Quantity', String(form.qty)], ['Name', form.name], ['Phone', form.phone],
-                  ['Deliver to', form.location], ['Preferred date', fmtDate(form.date)], ['Ribbon', form.ribbon], ['Gift message', form.message], ['Instructions', form.notes]
+                  ['Deliver to', form.location], ['Preferred date', fmtDate(form.date)], ['Gift message', form.message], ['Instructions', form.notes]
                 ].filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
                 <div className="total"><dt>Estimated total</dt><dd>from {inr(sz.price * form.qty)}</dd></div>
               </dl></div>

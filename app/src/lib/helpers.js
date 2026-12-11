@@ -6,6 +6,11 @@ export const sizeById = (id) => CONFIG.sizes.find((s) => s.id === id);
 export const productBySlug = (slug) => PRODUCTS.find((p) => p.slug === slug);
 export const occasionById = (id) => OCCASIONS.find((o) => o.id === id);
 export const fromPrice = (p) => Math.min(...p.sizes.map((id) => (sizeById(id) || { price: Infinity }).price));
+/** Description and item list for a size (Classic / Signature / Luxe); falls back to the product's defaults. */
+export const tierContent = (p, sizeId) => {
+  const t = p && p.tiers && p.tiers[sizeId];
+  return { description: (t && t.description) || p.description, includes: (t && t.includes) || p.includes };
+};
 export const forLabel = (p) => (p.for.length > 1 ? 'For Her & Him' : p.for[0] === 'her' ? 'For Her' : 'For Him');
 
 /** WhatsApp click-to-chat URL. With no number configured, WhatsApp opens and the customer picks the chat. */

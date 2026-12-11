@@ -6,10 +6,9 @@ import { Arrow, GiftArt, WhatsApp } from '../components/Icons.jsx';
 import { useSite } from '../components/SiteContext.jsx';
 import { CONFIG } from '../data/config.js';
 import { PRODUCTS } from '../data/products.js';
-import { productBySlug, occasionById, sizeById, forLabel, fromPrice, inr, waLink, helloWA, setMeta, prefersReducedMotion } from '../lib/helpers.js';
+import { productBySlug, occasionById, sizeById, forLabel, fromPrice, inr, waLink, helloWA, setMeta, prefersReducedMotion, tierContent } from '../lib/helpers.js';
 import { gsap, useScrollAnimations } from '../lib/anim.js';
 
-const RIBBON_HEX = { 'Blush Pink': '#f2c4c0', Ivory: '#f7efe3', 'Dusty Rose': '#c4857e', Espresso: '#3a241d' };
 
 /* Radio group with arrow-key support */
 function useRadioKeys() {
@@ -75,7 +74,6 @@ function ProductView({ slug }) {
   const priceEl = useRef(null);
   const [size, setSize] = useState(() => (p ? (p.sizes.includes('signature') ? 'signature' : p.sizes[0]) : null));
   const [qty, setQty] = useState(1);
-  const [ribbon, setRibbon] = useState('');
   const [message, setMessage] = useState('');
 
   useEffect(() => {
@@ -143,7 +141,7 @@ function ProductView({ slug }) {
             <span className="price-tag" ref={priceEl}>{inr(sz.price)}</span>
             <span className="muted">starting price · confirmed on WhatsApp</span>
           </div>
-          <p className="pdp__desc">{p.description}</p>
+          <p className="pdp__desc"><span className="tier-swap" key={size}>{tierContent(p, size).description}</span></p>
 
           <div className="pdp__block">
             <span className="filters__label" id="size-label">Choose a size</span>
@@ -161,20 +159,9 @@ function ProductView({ slug }) {
 
           <div className="pdp__block">
             <span className="filters__label">What’s inside</span>
-            <ul className="includes">{p.includes.map((i) => <li key={i}>{i}</li>)}</ul>
+            <ul className="includes tier-list" key={size} aria-live="polite">{tierContent(p, size).includes.map((i, n) => <li key={i} style={{ animationDelay: `${n * 45}ms` }}>{i}</li>)}</ul>
           </div>
 
-          <div className="pdp__block">
-            <span className="filters__label" id="ribbon-label">Ribbon colour <span style={{ textTransform: 'none', letterSpacing: 0 }}>(preference)</span></span>
-            <div className="swatches" role="radiogroup" aria-labelledby="ribbon-label" onKeyDown={radioKeys}>
-              {CONFIG.ribbons.map((r, i) => (
-                <button key={r} className="swatch" type="button" role="radio" aria-checked={ribbon === r} tabIndex={ribbon ? (ribbon === r ? 0 : -1) : (i === 0 ? 0 : -1)}
-                  onClick={() => setRibbon(ribbon === r ? '' : r)}>
-                  <i style={{ background: RIBBON_HEX[r] || '#eee' }} />{r}
-                </button>
-              ))}
-            </div>
-          </div>
 
           <div className="pdp__block field">
             <label className="filters__label" htmlFor="pdp-msg" style={{ letterSpacing: '.24em' }}>Gift message</label>
@@ -193,7 +180,7 @@ function ProductView({ slug }) {
           </div>
 
           <div className="pdp__cta">
-            <button className="btn btn--wa" type="button" data-magnetic onClick={() => openOrder(p.slug, { size, qty, ribbon, message: message.trim() })}>
+            <button className="btn btn--wa" type="button" data-magnetic onClick={() => openOrder(p.slug, { size, qty, message: message.trim() })}>
               <WhatsApp size={20} /> Order via WhatsApp
             </button>
             <a className="btn btn--ghost" href={waLink(`Hello ${CONFIG.brand}! I have a question about the ${p.name}.`)} target="_blank" rel="noopener noreferrer">Ask a question</a>
