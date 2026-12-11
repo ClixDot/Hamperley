@@ -108,6 +108,11 @@ export default function HeroBanner() {
   }, [idx, paused, rm, ready]);
 
   const theme = SLIDES[idx].theme;
+  // Tell the page whether the visible slide is light, so the liquid-glass navbar can switch its text colour.
+  useEffect(() => {
+    document.body.classList.toggle('hero-light', theme === 'light');
+    return () => document.body.classList.remove('hero-light');
+  }, [theme]);
 
   return (
     <section

@@ -78,7 +78,7 @@ export default function Header() {
   useEffect(() => { document.body.classList.toggle('is-home', isHome); }, [isHome]);
   const showTop = isHome && heroInView;
 
-  const cls = ['header', 'header--lux', scrolled && 'is-scrolled', hidden && !menuOpen && 'is-hidden', !showTop && 'no-topbar'].filter(Boolean).join(' ');
+  const cls = ['header', 'header--lux', scrolled && 'is-scrolled', hidden && !menuOpen && 'is-hidden', !showTop && 'no-topbar', showTop && 'on-hero'].filter(Boolean).join(' ');
   const ext = { target: '_blank', rel: 'noopener noreferrer' };
 
   return (

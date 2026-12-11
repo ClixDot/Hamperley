@@ -3076,3 +3076,175 @@ h3 { font-family: var(--f-display); font-stretch: expanded; font-weight: 600; le
   .bento .bento__soon h3 em { color: #6e4516; }
   .bento .bento__soon .soon-shimmer { color: #4a2c10; -webkit-text-fill-color: #4a2c10; background: none; }
 }
+
+/* ==========================================================================
+   NAVBAR 2026 — floating frosted-glass bar
+   ========================================================================== */
+body .header--lux,
+body .header--lux.is-scrolled,
+body .header--lux.is-hidden {
+  background: transparent !important; background-image: none !important; box-shadow: none !important; transform: none;
+}
+body .header--lux::after { display: none !important; }
+
+body .header--lux .header__main,
+body .header--lux.is-scrolled .header__main {
+  position: relative;
+  width: calc(100% - 2 * var(--gutter)); max-width: calc(var(--max) - 2 * var(--gutter));
+  height: 74px; margin: 12px auto 0; padding: 0 .65rem 0 1.6rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255,252,248,.66) 0%, rgba(255,244,238,.42) 100%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
+  border: 1px solid rgba(255,255,255,.6);
+  box-shadow: 0 20px 50px -24px rgba(43,18,25,.5), inset 0 1px 0 rgba(255,255,255,.8), inset 0 -1px 0 rgba(255,255,255,.18) !important;
+  transition: height .5s var(--ease), background .5s var(--ease), margin .5s var(--ease), box-shadow .5s var(--ease);
+}
+/* a touch more solid once the page scrolls, so it stays readable over any section */
+body .header--lux.is-scrolled .header__main {
+  height: 66px;
+  background: linear-gradient(135deg, rgba(255,251,247,.84) 0%, rgba(253,243,238,.7) 100%) !important;
+}
+body .header--lux .brand { width: 150px; }
+body .header--lux.is-scrolled .brand { width: 128px; }
+
+/* inner controls: lighter glass chips */
+body .header--lux .header__nav { background: rgba(255,255,255,.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+body .header--lux .header__nav a:hover { background: rgba(255,255,255,.75); }
+body .header--lux .header__tools .icon-btn { background: rgba(255,255,255,.45); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+body .header--lux .header__tools .icon-btn:hover { background: rgba(255,255,255,.85); }
+
+/* Home: hero slides up under the glass bar (only the thin top strip sits above it) */
+body.is-home .hb { margin-top: 38px; }
+body.is-home .hb .hb__slide .hb__content { padding-top: 96px; }
+
+@media (max-width: 900px) {
+  body .header--lux .header__main,
+  body .header--lux.is-scrolled .header__main {
+    width: calc(100% - 20px); height: 60px; margin: 8px auto 0; padding: 0 .35rem 0 1.1rem;
+  }
+  body .header--lux .brand, body .header--lux.is-scrolled .brand { width: 112px; }
+  body.is-home .hb { margin-top: 0; }
+  body.is-home .hb .hb__slide .hb__content { padding-top: 0; }
+  body.is-home .hb { padding-top: 76px; }
+}
+/* glass: brighter, warmer frosted tint (avoids grey over the dark hero) */
+body .header--lux .header__main {
+  background: linear-gradient(135deg, rgba(255,251,247,.84) 0%, rgba(255,243,236,.66) 100%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.9) brightness(1.08); backdrop-filter: blur(24px) saturate(1.9) brightness(1.08);
+}
+body .header--lux.is-scrolled .header__main { background: linear-gradient(135deg, rgba(255,251,247,.9) 0%, rgba(253,243,238,.78) 100%) !important; }
+@media (max-width: 900px) { body.is-home .hb { padding-top: 90px; } }
+
+/* Navbar height: 10vh (user request), same when scrolled */
+body .header--lux .header__main,
+body .header--lux.is-scrolled .header__main { height: max(60px, 10vh); }
+body .header--lux .brand, body .header--lux.is-scrolled .brand { width: clamp(108px, calc(10vh * 1.9), 180px); }
+body.is-home .hb .hb__slide .hb__content { padding-top: calc(max(60px, 10vh) + 22px); }
+@media (max-width: 900px) {
+  body .header--lux .header__main,
+  body .header--lux.is-scrolled .header__main { height: max(60px, 10vh); }
+  body .header--lux .brand, body .header--lux.is-scrolled .brand { width: clamp(104px, calc(10vh * 1.5), 140px); }
+  body.is-home .hb { padding-top: calc(max(60px, 10vh) + 22px); }
+  body.is-home .hb .hb__slide .hb__content { padding-top: 0; }
+}
+/* page top spacing follows the 10vh navbar */
+body:not(.is-home) { --header-h: calc(12px + max(60px, 10vh)); }
+@media (max-width: 900px) { body:not(.is-home) { --header-h: calc(8px + max(60px, 10vh)); } }
+
+/* ==========================================================================
+   HERO = exactly one full screen (100vh). Top strip + glass navbar float over it.
+   ========================================================================== */
+body.is-home .hb {
+  margin-top: 0 !important; padding-top: 0 !important;
+  height: 100vh; height: 100svh; min-height: 560px; max-height: none;
+}
+/* keep the copy clear of the top strip (38px) + glass navbar (12px gap + 10vh) */
+body.is-home .hb .hb__slide .hb__content { padding-top: calc(38px + 12px + max(60px, 10vh)); }
+
+@media (max-width: 900px) {
+  body.is-home .hb { height: auto; min-height: 100vh; min-height: 100svh; }
+  body.is-home .hb .hb__track { min-height: 100vh; min-height: 100svh; }
+  body.is-home .hb .hb__slide { min-height: 100vh !important; min-height: 100svh !important; }
+  body.is-home .hb .hb__slide .hb__content { padding-top: calc(8px + max(60px, 10vh) + 22px); }
+}
+
+/* ==========================================================================
+   NAVBAR — no top strip; LIQUID GLASS while over the Home hero
+   ========================================================================== */
+.header--lux .topbar { display: none !important; }
+body.is-home .hb .hb__slide .hb__content { padding-top: calc(12px + max(60px, 10vh)); }
+
+body .header--lux.on-hero .header__main {
+  background: linear-gradient(135deg, rgba(255,255,255,.17) 0%, rgba(255,255,255,.05) 55%, rgba(255,255,255,.11) 100%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.06); backdrop-filter: blur(14px) saturate(1.9) brightness(1.06);
+  border: 1px solid rgba(255,255,255,.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.6),
+    inset 0 -1px 0 rgba(255,255,255,.12),
+    inset 1px 0 0 rgba(255,255,255,.18),
+    0 14px 44px -16px rgba(0,0,0,.4) !important;
+  overflow: hidden;
+}
+/* liquid sheen across the glass */
+body .header--lux.on-hero .header__main::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background:
+    radial-gradient(120% 140% at 12% -40%, rgba(255,255,255,.42) 0%, rgba(255,255,255,0) 45%),
+    linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.14) 52%, rgba(255,255,255,0) 64%);
+}
+body .header--lux.on-hero .header__main > * { position: relative; z-index: 1; }
+
+/* light text on the dark slides */
+body .header--lux.on-hero .brand { color: var(--ivory); }
+body .header--lux.on-hero .header__nav { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+body .header--lux.on-hero .header__nav a { color: rgba(255,250,246,.92); }
+body .header--lux.on-hero .header__nav a:hover { background: rgba(255,255,255,.16); }
+body .header--lux.on-hero .header__nav a[aria-current="page"] { background: rgba(255,252,248,.95); color: var(--espresso); }
+body .header--lux.on-hero .header__tools .icon-btn { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.24); color: var(--ivory); }
+body .header--lux.on-hero .header__tools .icon-btn:hover { background: rgba(255,255,255,.24); }
+body .header--lux.on-hero .menu-btn .bars span { background: var(--ivory); }
+body .header--lux.on-hero .header__cta { background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.26); color: var(--ivory); }
+
+/* dark text when the light slide is showing */
+body.hero-light .header--lux.on-hero .brand { color: var(--espresso); }
+body.hero-light .header--lux.on-hero .header__nav { background: rgba(255,255,255,.34); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+body.hero-light .header--lux.on-hero .header__nav a { color: var(--espresso); }
+body.hero-light .header--lux.on-hero .header__nav a[aria-current="page"] { background: var(--espresso); color: var(--ivory); }
+body.hero-light .header--lux.on-hero .header__tools .icon-btn { background: rgba(255,255,255,.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.65); color: var(--espresso); }
+body.hero-light .header--lux.on-hero .menu-btn .bars span { background: var(--espresso); }
+body.hero-light .header--lux.on-hero .header__cta { background: var(--espresso); color: var(--ivory); box-shadow: none; }
+
+/* smooth switch between liquid and frosted glass */
+body .header--lux .brand, body .header--lux .header__nav, body .header--lux .header__nav a,
+body .header--lux .header__tools .icon-btn, body .header--lux .header__cta, body .header--lux .menu-btn .bars span {
+  transition: color .5s var(--ease), background .5s var(--ease), box-shadow .5s var(--ease);
+}
+@media (max-width: 900px) {
+  body.is-home .hb .hb__slide .hb__content { padding-top: calc(8px + max(60px, 10vh) + 22px); }
+}
+/* light slide: denser frost behind links & icons so they stay readable over dark objects */
+body.hero-light .header--lux.on-hero .header__nav { background: rgba(255,251,247,.72); box-shadow: inset 0 0 0 1px rgba(255,255,255,.8); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+body.hero-light .header--lux.on-hero .header__tools .icon-btn { background: rgba(255,251,247,.72); box-shadow: inset 0 0 0 1px rgba(255,255,255,.8); }
+/* phone search button follows the liquid-glass colours */
+body .header--lux.on-hero .header__search-m { color: var(--ivory); background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.24); }
+body.hero-light .header--lux.on-hero .header__search-m { color: var(--espresso); background: rgba(255,251,247,.72); box-shadow: inset 0 0 0 1px rgba(255,255,255,.8); }
+
+/* Liquid glass toned down: 20% tint, no colour boost (user request) */
+body .header--lux.on-hero .header__main {
+  background: rgba(255,255,255,.2) !important;
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,.22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 10px 32px -18px rgba(0,0,0,.35) !important;
+}
+body .header--lux.on-hero .header__main::before { opacity: .2; }
+
+/* Liquid glass: clear glass, not milky white */
+body .header--lux.on-hero .header__main {
+  background: linear-gradient(135deg, rgba(255,255,255,.1) 0%, rgba(255,255,255,.03) 55%, rgba(255,255,255,.07) 100%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1);
+  border: 1px solid rgba(255,255,255,.26);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(255,255,255,.06), 0 10px 32px -18px rgba(0,0,0,.4) !important;
+}
+body .header--lux.on-hero .header__main::before { opacity: .35; }
+body .header--lux.on-hero .header__nav { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+body .header--lux.on-hero .header__tools .icon-btn, body .header--lux.on-hero .header__cta, body .header--lux.on-hero .header__search-m { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }

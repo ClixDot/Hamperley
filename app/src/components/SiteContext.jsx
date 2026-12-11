@@ -7,7 +7,7 @@ const SiteContext = createContext(null);
  * and the overlays any page can open (order flow, product quick view, search, legal dialogs).
  */
 export function SiteProvider({ children }) {
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(true); // no intro loader: pages animate in immediately
   const [order, setOrder] = useState(null); // { slug, preset }
   const [searchOpen, setSearchOpen] = useState(false);
   const [legal, setLegal] = useState(null); // 'privacy' | 'terms'

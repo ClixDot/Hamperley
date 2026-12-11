@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Header from './Header.jsx';
 import Footer from './Footer.jsx';
-import Loader from './Loader.jsx';
 import SearchOverlay from './SearchOverlay.jsx';
 import OrderModal from './OrderModal.jsx';
 import QuickView from './QuickView.jsx';
@@ -54,7 +53,6 @@ export default function Layout() {
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
-      <Loader />
       <div className="curtain" ref={curtain} aria-hidden="true" />
       <Header />
       <main id="main"><Outlet /></main>
