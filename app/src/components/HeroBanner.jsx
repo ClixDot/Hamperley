@@ -21,8 +21,8 @@ const SLIDES = [
     pos: '78% 50%', posM: '82% 50%',
     alt: 'A Hamperley gift box with a teddy bear, pink roses, a candle, chocolates, a bottle and a "Just for you" card, tied with a pink satin ribbon',
     eyebrow: 'Luxury Gift Hampers',
-    l1: 'Little Gifts,', l2: 'Big Happiness.',
-    desc: 'Hand-wrapped hampers for the people you love.',
+    l1: 'Wrapped for Her,', l2: 'Made to Delight.',
+    desc: 'Little gifts, big happiness. Hand-wrapped hampers for the people you love.',
     cta: 'Explore Gift Hampers', to: '/shop'
   },
   {
@@ -44,10 +44,11 @@ const SLIDES = [
     bg: '#3a0610',
     img: '/assets/img/hero-parfum.webp',
     imgM: '/assets/img/hero-parfum-m.webp',
+    imgP: '/assets/img/hero-parfum-portrait.webp', // tall version for small phones (≤480px)
     pos: '72% 50%', posM: '78% 50%',
     alt: 'A Hamperley Eau de Parfum bottle in a red gift box with a satin bow, a heart tag, a pink rose and baby’s breath',
     eyebrow: 'Hamperley Eau de Parfum',
-    l1: 'A Scent', l2: 'to Remember.',
+    l1: 'Scented for Her,', l2: 'Made to Linger.',
     desc: 'A signature fragrance, ribbon-tied in our red gift box.',
     cta: 'Enquire on WhatsApp',
     href: () => waLink(`Hello ${CONFIG.brand}! I’d like to know more about the Hamperley Eau de Parfum gift box.`)
@@ -141,6 +142,7 @@ export default function HeroBanner() {
               style={{ opacity: i === 0 ? 1 : 0, visibility: i === 0 ? 'visible' : 'hidden', '--slide-bg': s.bg }}
             >
               <picture className="hb__media">
+                {s.imgP && <source media="(max-width: 480px)" srcSet={s.imgP} />}
                 <source media="(max-width: 900px)" srcSet={s.imgM} />
                 <img
                   className="hb__img"
@@ -151,7 +153,6 @@ export default function HeroBanner() {
                 />
               </picture>
               <div className="wrap hb__content">
-                <span className="hb__eyebrow">{s.eyebrow}</span>
                 <Title className="hb__title">
                   <span className="ln"><span>{s.l1}</span></span>
                   <span className="ln"><span className="hb__serif">{s.l2}</span></span>
