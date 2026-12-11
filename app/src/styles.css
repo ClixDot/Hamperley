@@ -3318,3 +3318,25 @@ html.menu-open body .header--lux .header__search-m { color: var(--ivory); backgr
 .mm__tag { font-family: 'Allura', 'Brush Script MT', cursive !important; font-stretch: normal; font-weight: 400; font-size: 1.7rem; letter-spacing: 0; white-space: nowrap; }
 @media (max-width: 360px) { .mm__tag { font-size: 1.45rem; } .mm__cta { letter-spacing: .08em; font-size: .78rem; } }
 .ab2-ticket__cta { border-radius: 999px; padding-inline: 2rem; }
+
+/* Phone header: search + menu buttons identical size, style and spacing */
+@media (max-width: 900px) {
+  body .header--lux .header__search-m,
+  body .header--lux .menu-btn {
+    width: 44px; height: 44px; padding: 0; border-radius: 50%;
+    display: grid; place-items: center; flex: none; margin: 0;
+  }
+  body .header--lux .header__search-m { margin-left: auto; margin-right: .5rem; }
+  body .header--lux .header__search-m svg { width: 19px; height: 19px; }
+  /* same glass chip for both, in every state */
+  body .header--lux .header__search-m,
+  body .header--lux .menu-btn { background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
+  body .header--lux.on-hero .header__search-m,
+  body .header--lux.on-hero .menu-btn,
+  html.menu-open body .header--lux .header__search-m,
+  html.menu-open body .header--lux .menu-btn { background: rgba(255,255,255,.1) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.24) !important; }
+  body.hero-light .header--lux.on-hero:not(.x) .header__search-m,
+  body.hero-light .header--lux.on-hero:not(.x) .menu-btn { background: rgba(255,251,247,.72) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.8) !important; }
+}
+.mm__nav + .mm__foot { margin-top: auto; }
+@media (max-width: 900px) { body .header--lux .header__search-m svg { width: 21px; height: 21px; } }

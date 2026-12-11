@@ -7,7 +7,6 @@ import { CONFIG } from '../data/config.js';
 import { helloWA, prefersReducedMotion } from '../lib/helpers.js';
 import { gsap } from '../lib/anim.js';
 import { NAV } from '../lib/nav.js';
-import { OCCASIONS } from '../data/products.js';
 
 const MM_SUB = { '/': 'Welcome to Hamperley', '/shop': 'All hampers & occasions', '/about': 'Our story & how we gift' };
 
@@ -60,8 +59,6 @@ export default function Header() {
       gsap.timeline({ delay: 0.25, defaults: { ease: 'power3.out' } })
         .fromTo(mm.querySelectorAll('.mm__link'), { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.08 })
         .fromTo(mm.querySelectorAll('.mm__line'), { scaleX: 0 }, { scaleX: 1, duration: 0.9, stagger: 0.08, ease: 'power3.inOut' }, 0.1)
-        .fromTo(mm.querySelector('.mm__kicker'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5 }, 0.35)
-        .fromTo(mm.querySelectorAll('.mm__chip'), { opacity: 0, scale: 0.85, y: 8 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, stagger: 0.04, ease: 'back.out(1.8)' }, 0.42)
         .fromTo(mm.querySelectorAll('.mm__foot > *'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.08 }, 0.55);
     } else {
       gsap.to(mm, { clipPath: `circle(0% at ${at})`, duration: 0.7, ease: 'power3.inOut', onComplete: () => gsap.set(mm, { visibility: 'hidden' }) });
@@ -144,13 +141,6 @@ export default function Header() {
             </NavLink>
           ))}
         </nav>
-
-        <div className="mm__occ">
-          <span className="mm__kicker">Shop by occasion</span>
-          <div className="mm__chips">
-            {OCCASIONS.map((o) => <Link key={o.id} className="mm__chip" to={`/shop?occasion=${o.id}`}>{o.name}</Link>)}
-          </div>
-        </div>
 
         <div className="mm__foot">
           <a className="mm__cta" href={helloWA()} {...ext}>
