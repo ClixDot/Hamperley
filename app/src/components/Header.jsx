@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import Logo from './Logo.jsx';
-import { Search, WhatsApp, Instagram } from './Icons.jsx';
+import { Search, WhatsApp, Instagram, Arrow } from './Icons.jsx';
 import { useSite } from './SiteContext.jsx';
 import { CONFIG } from '../data/config.js';
 import { helloWA, prefersReducedMotion } from '../lib/helpers.js';
 import { gsap } from '../lib/anim.js';
 import { NAV } from '../lib/nav.js';
+import { OCCASIONS } from '../data/products.js';
+
+const MM_SUB = { '/': 'Welcome to Hamperley', '/shop': 'All hampers & occasions', '/about': 'Our story & how we gift' };
 
 /**
  * Header: slim announcement bar, logo on the left,
@@ -54,12 +57,16 @@ export default function Header() {
     } else if (menuOpen) {
       gsap.set(mm, { visibility: 'visible' });
       gsap.to(mm, { clipPath: `circle(150% at ${at})`, duration: 0.9, ease: 'power3.inOut' });
-      gsap.fromTo(mm.querySelectorAll('.mmenu__links a'), { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.07, delay: 0.25, ease: 'power3.out' });
-      gsap.fromTo(mm.querySelector('.mmenu__foot'), { opacity: 0 }, { opacity: 1, delay: 0.5, duration: 0.6 });
+      gsap.timeline({ delay: 0.25, defaults: { ease: 'power3.out' } })
+        .fromTo(mm.querySelectorAll('.mm__link'), { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.08 })
+        .fromTo(mm.querySelectorAll('.mm__line'), { scaleX: 0 }, { scaleX: 1, duration: 0.9, stagger: 0.08, ease: 'power3.inOut' }, 0.1)
+        .fromTo(mm.querySelector('.mm__kicker'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5 }, 0.35)
+        .fromTo(mm.querySelectorAll('.mm__chip'), { opacity: 0, scale: 0.85, y: 8 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, stagger: 0.04, ease: 'back.out(1.8)' }, 0.42)
+        .fromTo(mm.querySelectorAll('.mm__foot > *'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.08 }, 0.55);
     } else {
       gsap.to(mm, { clipPath: `circle(0% at ${at})`, duration: 0.7, ease: 'power3.inOut', onComplete: () => gsap.set(mm, { visibility: 'hidden' }) });
     }
-    if (menuOpen) setTimeout(() => mm.querySelector('a')?.focus(), 300);
+    if (menuOpen) setTimeout(() => mm.querySelector('.mm__link')?.focus(), 300);
     const onKey = (e) => { if (e.key === 'Escape') { setMenuOpen(false); btnRef.current?.focus(); } };
     const onResize = () => { if (window.innerWidth > 900) setMenuOpen(false); };
     if (menuOpen) { window.addEventListener('keydown', onKey); window.addEventListener('resize', onResize); }
@@ -127,13 +134,34 @@ export default function Header() {
       </header>
 
       <div className="mmenu" id="mmenu" ref={menuRef} role="dialog" aria-modal="true" aria-label="Menu">
-        <nav className="mmenu__links" aria-label="Mobile">
-          {NAV.map((n, i) => <NavLink key={n.to} to={n.to} end={n.end}><small>0{i + 1}</small>{n.label}</NavLink>)}
+        <nav className="mm__nav" aria-label="Mobile">
+          {NAV.map((n, i) => (
+            <NavLink key={n.to} to={n.to} end={n.end} className="mm__link">
+              <span className="mm__num">0{i + 1}</span>
+              <span className="mm__text"><span className="mm__label">{n.label}</span><span className="mm__sub">{MM_SUB[n.to]}</span></span>
+              <span className="mm__go" aria-hidden="true"><Arrow size={16} /></span>
+              <span className="mm__line" aria-hidden="true" />
+            </NavLink>
+          ))}
         </nav>
-        <div className="mmenu__foot">
-          <span className="script" style={{ fontSize: '2rem' }}>Little gifts, big happiness</span>
-          <a href={helloWA()} {...ext}>WhatsApp us</a>
-          {CONFIG.instagramUrl && <a href={CONFIG.instagramUrl} {...ext}>Instagram {CONFIG.instagramHandle}</a>}
+
+        <div className="mm__occ">
+          <span className="mm__kicker">Shop by occasion</span>
+          <div className="mm__chips">
+            {OCCASIONS.map((o) => <Link key={o.id} className="mm__chip" to={`/shop?occasion=${o.id}`}>{o.name}</Link>)}
+          </div>
+        </div>
+
+        <div className="mm__foot">
+          <a className="mm__cta" href={helloWA()} {...ext}>
+            <span className="mm__cta-ico"><WhatsApp size={20} /></span>
+            <span>Order on WhatsApp</span>
+            <span className="mm__cta-go" aria-hidden="true"><Arrow size={16} /></span>
+          </a>
+          <div className="mm__row">
+            {CONFIG.instagramUrl && <a className="mm__soc" href={CONFIG.instagramUrl} {...ext}><Instagram size={18} /> {CONFIG.instagramHandle}</a>}
+            <span className="mm__tag">Little gifts, big happiness</span>
+          </div>
         </div>
       </div>
     </>
