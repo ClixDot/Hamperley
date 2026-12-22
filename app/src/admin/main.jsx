@@ -1,10 +1,10 @@
 import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { PiArrowCounterClockwiseBold, PiArrowUUpLeftBold, PiArrowUUpRightBold, PiArrowSquareOutFill, PiCloudArrowUpFill, PiDotsThreeOutlineFill, PiGearSixFill, PiGiftFill, PiHouseFill, PiImagesFill, PiLayoutFill, PiMagnifyingGlassBold, PiMoonFill, PiPlusBold, PiSunFill, PiQuotesFill, PiSignOutFill, PiTagFill } from 'react-icons/pi';
+import { PiArrowRightBold, PiEyeBold, PiEyeSlashBold, PiLockSimpleFill, PiArrowCounterClockwiseBold, PiArrowUUpLeftBold, PiArrowUUpRightBold, PiArrowSquareOutFill, PiCloudArrowUpFill, PiDotsThreeOutlineFill, PiGearSixFill, PiGiftFill, PiHouseFill, PiImagesFill, PiLayoutFill, PiMagnifyingGlassBold, PiMoonFill, PiPlusBold, PiSunFill, PiQuotesFill, PiSignOutFill, PiTagFill } from 'react-icons/pi';
 import { api } from './api.js';
 import { StudioProvider, useStudio } from './studio.jsx';
-import { AppIcon, Confirm, Dialog, Field, Text, ToastProvider, ago, useToast } from './ui.jsx';
+import { AppIcon, Confirm, Dialog, ToastProvider, ago, useToast } from './ui.jsx';
 import { AddMenu, Overview } from './overview.jsx';
 import { PageEditor, PagesPage } from './pages.jsx';
 import { CategoriesPage, ProductEditor, ProductsPage, ReviewsPage } from './catalog.jsx';
@@ -194,36 +194,56 @@ function Shell() {
 }
 
 /* ---------- sign in / first login ---------- */
+function DoorField({ id, label, type = 'text', value, onChange, autoComplete, minLength, autoFocus, after }) {
+  return (
+    <div className={`st-door__field${after ? ' has-after' : ''}`}>
+      <input id={id} type={type} placeholder=" " required value={value} minLength={minLength} autoComplete={autoComplete} autoFocus={autoFocus}
+        autoCapitalize="none" spellCheck={false} onChange={(e) => onChange(e.target.value)} />
+      <label htmlFor={id}>{label}</label>
+      {after}
+    </div>
+  );
+}
+
 function Door({ state, onIn }) {
   const first = state.needsSetup;
+  const [theme, setTheme] = useTheme();
   const [v, setV] = useState({ name: '', email: '', password: '' });
+  const [show, setShow] = useState(false);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const card = useRef(null);
+  const shake = () => { if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) card.current?.animate([{ translate: '0' }, { translate: '-7px 0' }, { translate: '6px 0' }, { translate: '-4px 0' }, { translate: '0' }], { duration: 420, easing: 'ease-out' }); };
+  const put = (k) => (x) => { setV((o) => ({ ...o, [k]: x })); setErr(''); };
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true); setErr('');
-    try { onIn((await api(first ? '/auth/setup' : '/auth/login', { method: 'POST', body: v })).user); } catch (x) { setErr(x.message); setBusy(false); }
+    try { onIn((await api(first ? '/auth/setup' : '/auth/login', { method: 'POST', body: v })).user); } catch (x) { setErr(x.message); setBusy(false); shake(); }
   };
+  const dark = theme === 'dark';
   return (
     <div className="st-door">
-      <div className="st-door__pic"><img src="/assets/img/hero-parfum-portrait.webp" alt="" /></div>
-      <div className="st-door__card">
+      <span className="st-door__beam" aria-hidden="true" /><span className="st-door__beam st-door__beam--thin" aria-hidden="true" />
+      <button type="button" className="st-door__theme" role="switch" aria-checked={dark} aria-label="Dark mode" title={dark ? 'Light mode' : 'Dark mode'} onClick={() => setTheme(dark ? 'light' : 'dark')}>{dark ? <PiSunFill /> : <PiMoonFill />}</button>
+      <main className="st-door__card" ref={card}>
         <Wordmark />
         {first && !state.canSetup ? (<>
           <h1>Almost ready</h1>
-          <p>The owner login hasn’t been created on this server. Add ADMIN_EMAIL and ADMIN_PASSWORD to the server’s settings, then restart it.</p>
-        </>) : (
-          <form onSubmit={submit}>
-            <h1>{first ? 'Create your login' : 'Welcome back'}</h1>
-            {first && <p>This is the owner login for your website. Keep the password somewhere safe.</p>}
-            {first && <Text label="Your name" autoComplete="name" required value={v.name} onChange={(x) => setV({ ...v, name: x })} />}
-            <Text label="Email" type="email" autoComplete="username" required value={v.email} onChange={(x) => setV({ ...v, email: x })} />
-            <Field label="Password" htmlFor="door-pw" hint={first ? 'At least 10 characters.' : undefined}><input id="door-pw" type="password" required minLength={first ? 10 : undefined} autoComplete={first ? 'new-password' : 'current-password'} value={v.password} onChange={(e) => setV({ ...v, password: e.target.value })} /></Field>
-            {err && <p className="st-error" role="alert">{err}</p>}
-            <button className="st-btn st-btn--main st-btn--wide" disabled={busy}>{busy && <span className="st-spin st-spin--s" />}{first ? 'Create login' : 'Sign in'}</button>
+          <p className="st-door__sub">The owner login hasn’t been created on this server. Add ADMIN_EMAIL and ADMIN_PASSWORD to the server’s settings, then restart it.</p>
+        </>) : (<>
+          <header><h1>{first ? 'Create your login' : 'Sign in'}</h1><p className="st-door__sub">{first ? 'This is the owner login for your website.' : 'Welcome back. Enter your details to open the dashboard.'}</p></header>
+          <form onSubmit={submit} noValidate={false}>
+            {first && <DoorField id="door-name" label="Your name" value={v.name} onChange={put('name')} autoComplete="name" autoFocus />}
+            <DoorField id="door-email" label="Email address" type="email" value={v.email} onChange={put('email')} autoComplete="username" autoFocus={!first} />
+            <DoorField id="door-pw" label={first ? 'Password (10 characters or more)' : 'Password'} type={show ? 'text' : 'password'} value={v.password} onChange={put('password')}
+              autoComplete={first ? 'new-password' : 'current-password'} minLength={first ? 10 : undefined}
+              after={<button type="button" className="st-door__eye" aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show} onClick={() => setShow((x) => !x)}>{show ? <PiEyeSlashBold /> : <PiEyeBold />}</button>} />
+            <p className="st-error st-door__error" role="alert">{err}</p>
+            <button className="st-door__go" disabled={busy}>{busy ? <span className="st-spin st-spin--s" /> : null}<span>{busy ? 'Signing in' : first ? 'Create login' : 'Sign in'}</span>{!busy && <PiArrowRightBold />}</button>
           </form>
-        )}
-      </div>
+        </>)}
+        <p className="st-door__foot"><PiLockSimpleFill /> Private dashboard · only the shop owner can sign in</p>
+      </main>
     </div>
   );
 }
