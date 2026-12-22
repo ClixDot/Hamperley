@@ -20,11 +20,14 @@ function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', META[t]);
 }
-const savedTheme = () => { try { return localStorage.getItem(THEME_KEY); } catch { return null; } };
-applyTheme(savedTheme() || (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+/* Every visit opens in light mode. Dark mode lasts only while this tab is open (sessionStorage),
+   so a reload keeps it, but the next visit starts light again. */
+try { localStorage.removeItem(THEME_KEY); } catch { /* private mode */ } // old setting that kept dark for good
+const savedTheme = () => { try { return sessionStorage.getItem(THEME_KEY); } catch { return null; } };
+applyTheme(savedTheme() === 'dark' ? 'dark' : 'light');
 function useTheme() {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light');
-  const choose = useCallback((t) => { applyTheme(t); try { localStorage.setItem(THEME_KEY, t); } catch { /* private mode */ } setTheme(t); }, []);
+  const choose = useCallback((t) => { applyTheme(t); try { sessionStorage.setItem(THEME_KEY, t); } catch { /* private mode */ } setTheme(t); }, []);
   return [theme, choose];
 }
 function ThemeSwitch({ theme, onChange }) {

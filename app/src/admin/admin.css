@@ -441,7 +441,10 @@ b { font-weight: 600; } small { font-size: .82rem; color: var(--mute); }
 [data-theme=dark] .st-ring__track { stroke: #33282d; }
 [data-theme=dark] .st-avatar { box-shadow: 0 0 0 3px var(--bg), 0 12px 22px -10px rgba(0, 0, 0, .9); } [data-theme=dark] .st-avatar i { box-shadow: 0 0 0 2.5px var(--bg); }
 [data-theme=dark] .st-tile__row b { color: var(--ink); }
-[data-theme=dark] .st-medals__next { background: #f4edf0; color: #24131a; } [data-theme=dark] .st-medals__next:hover { background: #fff; }
+/* checklist button: WhatsApp green in both modes */
+.st-medals__next, [data-theme=dark] .st-medals__next { color: #fff; background: linear-gradient(180deg, #1fa855, #138a43); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 12px 22px -14px rgba(19, 138, 67, .9); }
+.st-medals__next:hover, [data-theme=dark] .st-medals__next:hover { background: linear-gradient(180deg, #23b85d, #159a4b); }
+.st-medals__next svg { transition: translate .3s var(--ease); } .st-medals__next:hover svg { translate: 3px 0; }
 [data-theme=dark] .st-medal__art > span { background: radial-gradient(circle at 35% 30%, #6d6267, #3a3135); box-shadow: inset 0 0 0 3px #4a3f44, 0 6px 12px -6px rgba(0, 0, 0, .7); }
 [data-theme=dark] .st-medal__art::before { background: linear-gradient(90deg, #4a3f44 0 50%, #5c5055 50%); }
 [data-theme=dark] .is-done .st-medal__art::before { background: linear-gradient(90deg, #f4edf0 0 50%, var(--ruby-2) 50%); }
