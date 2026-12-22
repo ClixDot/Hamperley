@@ -54,9 +54,9 @@ export default function Layout() {
     <>
       <a className="skip-link" href="#main">Skip to content</a>
       <div className="curtain" ref={curtain} aria-hidden="true" />
-      <Header />
+      <div data-section="header" style={{ display: 'contents' }}><Header /></div>
       <main id="main"><Outlet /></main>
-      <Footer />
+      <div data-section="footer" style={{ display: 'contents' }}><Footer /></div>
       <div className="wa-float">
         <a className="wa-float__btn" href={helloWA()} target="_blank" rel="noopener noreferrer" aria-label={`Chat with ${CONFIG.brand} on WhatsApp`}><WhatsApp /></a>
       </div>

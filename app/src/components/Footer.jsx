@@ -2,16 +2,16 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo.jsx';
 import { Arrow, WhatsApp } from './Icons.jsx';
-import { NAV } from '../lib/nav.js';
 import { useSite } from './SiteContext.jsx';
-import { CONFIG } from '../data/config.js';
-import { OCCASIONS } from '../data/products.js';
-import { helloWA, prefersReducedMotion } from '../lib/helpers.js';
+import { CONFIG, NAV, OCCASIONS, getContent } from '../content/store.js';
+import { helloWA, prefersReducedMotion, telLink } from '../lib/helpers.js';
 import { gsap } from '../lib/anim.js';
 
 /* Footer: dark ribbon-plum backdrop, scrolling occasions, cream card with links and a large wordmark. */
 export default function Footer() {
   const { setLegal } = useSite();
+  const f = getContent().footer;
+  const tel = telLink();
   const ext = { target: '_blank', rel: 'noopener noreferrer' };
   const logo = useRef(null);
 
@@ -52,18 +52,18 @@ export default function Footer() {
     <footer className="ft">
       <div className="ft__marquee" aria-hidden="true">
         <div className="ft__track">
-          {[0, 1].flatMap((k) => ['Birthday', 'Anniversary', 'Engagement', 'Wedding', 'Pregnancy', 'Chocolate', 'Just Because'].map((w) => <span key={k + w}>{w}</span>))}
+          {[0, 1].flatMap((k) => f.words.map((w, i) => <span key={`${k}-${i}`}>{w}</span>))}
         </div>
       </div>
 
       <div className="ft__card">
         <div className="ft__top">
           <div className="ft__note">
-            <h2>Little surprises, straight to your WhatsApp</h2>
-            <p>Ask for a custom hamper, check delivery or say hello. We reply personally.</p>
+            <h2>{f.title}</h2>
+            <p>{f.text}</p>
             <a className="ft__wa" href={helloWA()} {...ext}>
               <span className="ft__wa-ico"><WhatsApp /></span>
-              <span>Chat with us on WhatsApp</span>
+              <span>{f.button}</span>
               <span className="ft__wa-go" aria-hidden="true"><Arrow size={14} /></span>
             </a>
           </div>
@@ -82,7 +82,7 @@ export default function Footer() {
               <ul>
                 <li><a href={helloWA()} {...ext}>WhatsApp</a></li>
                 {CONFIG.instagramUrl && <li><a href={CONFIG.instagramUrl} {...ext}>Instagram</a></li>}
-                {CONFIG.phoneHref && <li><a href={CONFIG.phoneHref}>Call us</a></li>}
+                {tel && <li><a href={tel}>Call us</a></li>}
                 {CONFIG.email && <li><a href={`mailto:${CONFIG.email}`}>Email</a></li>}
                 {CONFIG.mapsUrl && <li><a href={CONFIG.mapsUrl} {...ext}>Find us</a></li>}
               </ul>

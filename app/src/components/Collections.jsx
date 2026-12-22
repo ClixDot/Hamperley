@@ -1,12 +1,13 @@
-import { Link } from 'react-router-dom';
 import Logo from './Logo.jsx';
 import { Arrow } from './Icons.jsx';
-import { CONFIG } from '../data/config.js';
-import { waLink } from '../lib/helpers.js';
+import Media from './Media.jsx';
+import SmartLink from './SmartLink.jsx';
+
+const has = (m) => m && (m.src || m.mobile || m.phone);
 
 
 /** Bento-style collections: big hamper card, two quick tiles, and an animated "coming soon" craft card. */
-export default function Collections() {
+export default function Collections({ data: { title, accent, one, two } }) {
   return (
     <section className="section coll2" aria-labelledby="coll-title">
       <div className="wrap">
@@ -19,13 +20,14 @@ export default function Collections() {
                 <path d="M18.5 13 15 21M21.5 13 25 21" /><circle cx="20" cy="12" r="1.8" fill="currentColor" />
               </svg>
             </span>
-            <h2 className="h2" id="coll-title" data-split>Our <em>Collections</em></h2>
+            <h2 className="h2" id="coll-title" data-split>{title} <em>{accent}</em></h2>
           </div>
         </div>
 
         <div className="bento">
           {/* Big hamper card */}
-          <article className="bento__card bento__main giftcard" data-reveal>
+          <article className={`bento__card bento__main ${has(one.media) ? 'bento--photo' : 'giftcard'}`} data-reveal>
+            {has(one.media) ? <Media className="bento__photo" media={one.media} /> : (<>
             <span className="giftcard__slot" aria-hidden="true" />
             <span className="giftcard__ribbon giftcard__ribbon--v" aria-hidden="true" />
             <span className="giftcard__ribbon giftcard__ribbon--h" aria-hidden="true" />
@@ -45,16 +47,18 @@ export default function Collections() {
               <rect x="100" y="64" width="10" height="18" rx="5" fill="#f6cfc8" opacity=".55" />
             </svg>
             <span className="giftcard__logo" aria-hidden="true"><Logo decorative /></span>
+            </>)}
             <div className="bento__main-body">
-              <span className="bento__num">No. 01 · Available now</span>
-              <h3>Hampers<br />&amp; Gifts</h3>
-              <p>Roses, chocolates, keepsakes and teddies, hand-tied for her, for him and for two.</p>
-              <Link className="pill" to="/shop" data-magnetic>Explore collection <span className="pill__ico"><Arrow /></span></Link>
+              <span className="bento__num">{one.label}</span>
+              <h3 style={{ whiteSpace: 'pre-line' }}>{one.title}</h3>
+              <p>{one.text}</p>
+              {one.button && <SmartLink className="pill" to={one.link} data-magnetic>{one.button} <span className="pill__ico"><Arrow /></span></SmartLink>}
             </div>
           </article>
 
           {/* Coming soon: craft materials */}
-          <article className="bento__card bento__soon" data-reveal data-delay=".15" aria-labelledby="craft-title">
+          <article className={`bento__card bento__soon${has(two.media) ? ' bento--photo' : ''}`} data-reveal data-delay=".15" aria-labelledby="craft-title">
+            {has(two.media) ? <Media className="bento__photo" media={two.media} /> : (<>
             <div className="soon-art" aria-hidden="true">
               <svg viewBox="0 0 400 360" fill="none">
                 <path className="soon-art__ribbon" d="M-10 250 C 60 170, 120 320, 200 240 S 330 120, 410 190" stroke="#c4857e" strokeWidth="9" strokeLinecap="round" />
@@ -111,13 +115,12 @@ export default function Collections() {
               </svg>
             </div>
 
+            </>)}
             <div className="bento__soon-body">
-              <span className="bento__num">No. 02 · Launching soon</span>
-              <h3 id="craft-title">Craft <em>Materials</em></h3>
-              <p className="soon-shimmer">Coming soon</p>
-              <a className="pill pill--dark" href={waLink(`Hello ${CONFIG.brand}! Please let me know when the Craft Materials collection launches.`)} target="_blank" rel="noopener noreferrer">
-                Notify me on WhatsApp <span className="pill__ico"><Arrow /></span>
-              </a>
+              <span className="bento__num">{two.label}</span>
+              <h3 id="craft-title">{two.title} <em>{two.accent}</em></h3>
+              {two.status && <p className="soon-shimmer">{two.status}</p>}
+              {two.button && <SmartLink className="pill pill--dark" to={two.link}>{two.button} <span className="pill__ico"><Arrow /></span></SmartLink>}
             </div>
           </article>
         </div>

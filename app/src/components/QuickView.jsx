@@ -1,9 +1,10 @@
+import { cdn } from '../content/shared.js';
 import { useEffect, useRef, useState } from 'react';
 import { useSite } from './SiteContext.jsx';
-import Media from './Media.jsx';
+import Media, { thumbOf } from './Media.jsx';
 import { Close, WhatsApp, Arrow, ArrowLeft } from './Icons.jsx';
 import { CONFIG } from '../data/config.js';
-import { productBySlug, occasionById, sizeById, forLabel, inr, waLink, prefersReducedMotion, tierContent } from '../lib/helpers.js';
+import { productBySlug, occasionById, sizeOf, sizesOf, defaultSize, forLabel, inr, waLink, prefersReducedMotion } from '../lib/helpers.js';
 import { gsap } from '../lib/anim.js';
 
 
@@ -17,7 +18,7 @@ export default function QuickView() {
 
 function QuickViewPanel({ p, close, openOrder }) {
   const o = occasionById(p.occasion);
-  const [size, setSize] = useState(p.sizes.includes('signature') ? 'signature' : p.sizes[0]);
+  const [size, setSize] = useState(defaultSize(p));
   const [qty, setQty] = useState(1);
   const [message, setMessage] = useState('');
   const panel = useRef(null);
@@ -25,17 +26,18 @@ function QuickViewPanel({ p, close, openOrder }) {
   const returnTo = useRef(null);
   const closing = useRef(false);
   const rm = prefersReducedMotion();
-  const sz = sizeById(size);
-  const tc = tierContent(p, size); // description + items for the chosen size
+  const sz = sizeOf(p, size); // price, description and items for the chosen size
 
-  /* Gallery views: real photos when a product has several; otherwise the full shot plus two detail crops of it. */
-  const views = p.images.length > 1
-    ? p.images.map((src, i) => ({ src, pos: '50% 50%', zoom: 1, label: `Photo ${i + 1}` }))
+  /* Gallery views: every photo or video; a single photo also gets two detail crops. */
+  const still = p.media.length === 1 && thumbOf(p.media[0]) === (p.media[0].src || p.media[0].mobile);
+  const views = !still
+    ? p.media.map((m, i) => ({ m, pos: undefined, zoom: 1, label: `Photo ${i + 1}` }))
     : [
-        { src: p.images[0], pos: '50% 50%', zoom: 1, label: 'Full hamper' },
-        { src: p.images[0], pos: '22% 45%', zoom: 1.45, label: 'Detail' },
-        { src: p.images[0], pos: '78% 55%', zoom: 1.45, label: 'Detail' }
+        { m: p.media[0], pos: '50% 50%', zoom: 1, label: 'Full hamper' },
+        { m: p.media[0], pos: '22% 45%', zoom: 1.45, label: 'Detail' },
+        { m: p.media[0], pos: '78% 55%', zoom: 1.45, label: 'Detail' }
       ];
+  if (!views.length) views.push({ m: null, zoom: 1, label: 'Hamper' });
   const [view, setView] = useState(0);
   const go = (n) => setView((n + views.length) % views.length);
   const touchX = useRef(null);
@@ -106,7 +108,7 @@ function QuickViewPanel({ p, close, openOrder }) {
             onTouchEnd={(e) => { if (touchX.current === null) return; const dx = e.changedTouches[0].clientX - touchX.current; if (Math.abs(dx) > 40) go(view + (dx < 0 ? 1 : -1)); touchX.current = null; }}
           >
             <div className="qv__frame" key={view}>
-              <Media src={views[view].src} alt={`${p.name}: ${views[view].label.toLowerCase()}`} eager label={o.name}
+              <Media media={views[view].m} alt={`${p.name}: ${views[view].label.toLowerCase()}`} eager label={o.name}
                 style={{ objectPosition: views[view].pos, transform: `scale(${views[view].zoom})`, transformOrigin: views[view].pos }} />
             </div>
             <span className="qv__tag">{forLabel(p)}</span>
@@ -120,7 +122,7 @@ function QuickViewPanel({ p, close, openOrder }) {
             <div className="qv__thumbs" role="group" aria-label="Choose photo">
               {views.map((v, i) => (
                 <button key={i} type="button" aria-label={`Show photo ${i + 1}: ${v.label}`} aria-current={i === view ? 'true' : undefined} onClick={() => setView(i)}>
-                  <img src={v.src} alt="" style={{ objectPosition: v.pos, transform: `scale(${v.zoom})`, transformOrigin: v.pos }} />
+                  <img src={cdn(thumbOf(v.m), 2000)} alt="" style={{ objectPosition: v.pos, transform: `scale(${v.zoom})`, transformOrigin: v.pos }} />
                 </button>
               ))}
             </div>
@@ -130,14 +132,14 @@ function QuickViewPanel({ p, close, openOrder }) {
         <div className="qv__info">
           <span className="qv__eyebrow qv__anim">{o.title}</span>
           <h2 id="qv-title" className="qv__anim">{p.name}</h2>
-          <div className="qv__price qv__anim"><strong>{inr(sz.price)}</strong><span>starting price · {sz.label}</span></div>
-          <p className="qv__desc qv__anim"><span className="tier-swap" key={size}>{tc.description}</span></p>
+          <div className="qv__price qv__anim"><strong>{inr(sz.price)}</strong>{sz.was && <s>{inr(sz.was)}</s>}<span>{p.soldOut ? 'sold out for now' : 'starting price'} · {sz.label}</span></div>
+          <p className="qv__desc qv__anim"><span className="tier-swap" key={size}>{sz.description}</span></p>
 
           <div className="qv__block qv__anim">
             <span className="qv__label" id="qv-size">Size</span>
             <div className="qv__sizes" role="radiogroup" aria-labelledby="qv-size" onKeyDown={radioKeys}>
-              {p.sizes.map((id) => {
-                const s = sizeById(id);
+              {sizesOf(p).map((s) => {
+                const id = s.id;
                 return (
                   <button key={id} type="button" role="radio" aria-checked={id === size} tabIndex={id === size ? 0 : -1} onClick={() => setSize(id)}>
                     <strong>{s.label}</strong><span>{inr(s.price)}</span>
@@ -149,7 +151,7 @@ function QuickViewPanel({ p, close, openOrder }) {
 
           <div className="qv__block qv__anim">
             <span className="qv__label">What’s inside</span>
-            <ul className="qv__includes tier-list" key={size} aria-live="polite">{tc.includes.map((i, n) => <li key={i} style={{ animationDelay: `${n * 45}ms` }}>{i}</li>)}</ul>
+            <ul className="qv__includes tier-list" key={size} aria-live="polite">{sz.includes.map((i, n) => <li key={i} style={{ animationDelay: `${n * 45}ms` }}>{i}</li>)}</ul>
           </div>
 
           <div className="qv__block qv__anim">
@@ -163,8 +165,8 @@ function QuickViewPanel({ p, close, openOrder }) {
               <input type="number" min="1" max="50" value={qty} aria-label="Quantity" onChange={(e) => setQ(parseInt(e.target.value, 10))} />
               <button type="button" aria-label="Increase quantity" onClick={() => setQ(qty + 1)}>+</button>
             </div>
-            <button type="button" className="qv__order" onClick={order}>
-              <WhatsApp size={18} /> Order via WhatsApp <span className="qv__order-total">{inr(sz.price * qty)}</span>
+            <button type="button" className="qv__order" onClick={order} disabled={p.soldOut}>
+              {p.soldOut ? 'Sold out for now' : <><WhatsApp size={18} /> Order via WhatsApp <span className="qv__order-total">{inr(sz.price * qty)}</span></>}
             </button>
           </div>
           <a className="qv__ask qv__anim" href={waLink(`Hello ${CONFIG.brand}! I have a question about the ${p.name}.`)} target="_blank" rel="noopener noreferrer">

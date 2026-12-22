@@ -1,7 +1,9 @@
+import { cdn } from '../content/shared.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSite } from './SiteContext.jsx';
 import { Close } from './Icons.jsx';
+import { thumbOf } from './Media.jsx';
 import { OCCASIONS } from '../data/products.js';
 import { searchProducts, forLabel, fromPrice, inr, helloWA, prefersReducedMotion } from '../lib/helpers.js';
 import { gsap } from '../lib/anim.js';
@@ -56,7 +58,7 @@ export default function SearchOverlay() {
           <div className="search__results" aria-live="polite">
             {q.trim() && (results.length ? results.map((p) => (
               <Link key={p.slug} className="search-item" to={`/shop/${p.slug}`} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); close(); setTimeout(() => openQuick(p.slug), 120); }}>
-                {p.images[0] ? <img src={p.images[0]} alt="" /> : <span className="ph" style={{ background: 'var(--blush)' }} />}
+                {thumbOf(p.media[0]) ? <img src={cdn(thumbOf(p.media[0]), 320)} alt="" /> : <span className="ph" style={{ background: 'var(--blush)' }} />}
                 <div><strong>{p.name}</strong><span>{forLabel(p)} · from {inr(fromPrice(p))}</span></div>
               </Link>
             )) : (

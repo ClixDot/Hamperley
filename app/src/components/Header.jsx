@@ -6,9 +6,8 @@ import { useSite } from './SiteContext.jsx';
 import { CONFIG } from '../data/config.js';
 import { helloWA, prefersReducedMotion } from '../lib/helpers.js';
 import { gsap } from '../lib/anim.js';
-import { NAV } from '../lib/nav.js';
+import { NAV, getContent } from '../content/store.js';
 
-const MM_SUB = { '/': 'Welcome to Hamperley', '/shop': 'All hampers & occasions', '/about': 'Our story & how we gift' };
 
 /**
  * Header: slim announcement bar, logo on the left,
@@ -88,26 +87,12 @@ export default function Header() {
   return (
     <>
       <header className={cls}>
-        <div className="topbar">
-          <div className="wrap topbar__inner">
-            <div className="topbar__marquee" aria-label="Hand-wrapped gift hampers. Order easily on WhatsApp. Your message on every card. Custom hampers on request.">
-              <div className="topbar__track" aria-hidden="true">
-                {[0, 1].flatMap((k) => ['Hand-wrapped gift hampers', 'Order easily on WhatsApp', 'Your message on every card', 'Custom hampers on request'].map((t) => <span key={k + t}>{t}</span>))}
-              </div>
-            </div>
-            <span className="topbar__links">
-              <a href={helloWA()} {...ext}>Chat with us</a>
-              {CONFIG.instagramUrl && <><span aria-hidden="true">|</span><a href={CONFIG.instagramUrl} {...ext}>{CONFIG.instagramHandle}</a></>}
-            </span>
-          </div>
-        </div>
-
         <div className="wrap header__main">
           <button className="icon-btn header__search-m" type="button" aria-label="Search hampers" onClick={() => setSearchOpen(true)}><Search /></button>
           <Link className="brand" to="/" aria-label={`${CONFIG.brand} home`}><Logo decorative /></Link>
           <div className="header__right">
             <nav className="nav header__nav" aria-label="Primary">
-              {NAV.map((n) => <NavLink key={n.to} to={n.to} end={n.end}>{n.label}</NavLink>)}
+              {NAV.map((n) => <NavLink key={n.to} to={n.to} end={n.to === '/'}>{n.label}</NavLink>)}
             </nav>
           <div className="header__tools">
             <button className="icon-btn header__search-d" type="button" aria-label="Search hampers" onClick={() => setSearchOpen(true)}><Search /></button>
@@ -133,9 +118,9 @@ export default function Header() {
       <div className="mmenu" id="mmenu" ref={menuRef} role="dialog" aria-modal="true" aria-label="Menu">
         <nav className="mm__nav" aria-label="Mobile">
           {NAV.map((n, i) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className="mm__link">
+            <NavLink key={n.to} to={n.to} end={n.to === '/'} className="mm__link">
               <span className="mm__num">0{i + 1}</span>
-              <span className="mm__text"><span className="mm__label">{n.label}</span><span className="mm__sub">{MM_SUB[n.to]}</span></span>
+              <span className="mm__text"><span className="mm__label">{n.label}</span><span className="mm__sub">{n.sub}</span></span>
               <span className="mm__go" aria-hidden="true"><Arrow size={16} /></span>
               <span className="mm__line" aria-hidden="true" />
             </NavLink>
@@ -145,12 +130,12 @@ export default function Header() {
         <div className="mm__foot">
           <a className="mm__cta" href={helloWA()} {...ext}>
             <span className="mm__cta-ico"><WhatsApp size={20} /></span>
-            <span>Order on WhatsApp</span>
+            <span>{getContent().menuButton}</span>
             <span className="mm__cta-go" aria-hidden="true"><Arrow size={16} /></span>
           </a>
           <div className="mm__row">
             {CONFIG.instagramUrl && <a className="mm__soc" href={CONFIG.instagramUrl} {...ext}><Instagram size={18} /> {CONFIG.instagramHandle}</a>}
-            <span className="mm__tag">Little gifts, big happiness</span>
+            <span className="mm__tag">{getContent().menuTagline}</span>
           </div>
         </div>
       </div>

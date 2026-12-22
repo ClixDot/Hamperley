@@ -1,18 +1,21 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard.jsx';
 import Media from '../components/Media.jsx';
 import { Arrow, Close, GiftArt, Sliders, WhatsApp } from '../components/Icons.jsx';
 import { useSite } from '../components/SiteContext.jsx';
-import { CONFIG } from '../data/config.js';
-import { OCCASIONS, PRODUCTS } from '../data/products.js';
+import SmartLink, { resolveLink } from '../components/SmartLink.jsx';
+import Sections from '../sections/Sections.jsx';
+import { CAT_TINTS, OccasionFace } from '../sections/home.jsx';
+import { CONFIG, OCCASIONS, PRODUCTS, getContent, useContentVersion } from '../content/store.js';
 
 /* Occasions that belong to a gender filter. An occasion without `for` suits everyone. */
 const occasionsFor = (g) => OCCASIONS.filter((o) => g === 'all' || !o.for || o.for.includes(g));
-import { inr, sizeById, fromPrice, occasionById, waLink, helloWA, setMeta, prefersReducedMotion } from '../lib/helpers.js';
+import { inr, sizesOf, fromPrice, productMatches, occasionById, waLink, helloWA, setMeta, prefersReducedMotion } from '../lib/helpers.js';
 import { gsap, useScrollAnimations } from '../lib/anim.js';
 
-const PF = CONFIG.priceFilter;
+/* Price filter limits, read live from Settings. */
+const PF = { get min() { return CONFIG.priceFilter.min; }, get max() { return CONFIG.priceFilter.max; }, get step() { return CONFIG.priceFilter.step; } };
 const GENDERS = [
   { id: 'all', label: 'All' },
   { id: 'her', label: 'For Her', sym: '♀' },
@@ -70,13 +73,7 @@ function PriceRange({ min, max, onChange, idSuffix }) {
 }
 
 /* ---------- Price dropdown: quick ranges + fine-tune slider ---------- */
-const PRESETS = [
-  { label: 'Any price', a: PF.min, b: PF.max },
-  // Ranges sized around the real hamper prices (₹999 / ₹1,999 / ₹2,999) so none comes up empty.
-  { label: 'Under ₹1,500', a: PF.min, b: 1500 },
-  { label: '₹1,500 – ₹2,500', a: 1500, b: 2500 },
-  { label: '₹2,500 +', a: 2500, b: PF.max }
-];
+const presets = () => [{ id: 'any', label: 'Any price', min: PF.min, max: PF.max }, ...CONFIG.priceFilter.presets];
 function PricePicker({ min, max, onChange, onPreset }) {
   const [open, setOpen] = useState(false);
   const box = useRef(null);
@@ -99,8 +96,8 @@ function PricePicker({ min, max, onChange, onPreset }) {
       {open && (
         <div className="fx__panel" id="price-panel" role="dialog" aria-label="Price range">
           <div className="fx__presets" role="group" aria-label="Quick price ranges">
-            {PRESETS.map((p) => (
-              <button key={p.label} type="button" aria-pressed={min === p.a && max === p.b} onClick={() => onPreset(p.a, p.b)}>{p.label}</button>
+            {presets().map((p) => (
+              <button key={p.id} type="button" aria-pressed={min === p.min && max === p.max} onClick={() => onPreset(p.min, p.max)}>{p.label}</button>
             ))}
           </div>
           <div className="price fx__slider"><PriceRange min={min} max={max} onChange={onChange} idSuffix="bar" /></div>
@@ -195,33 +192,25 @@ function GenderSeg({ value, onChange }) {
   );
 }
 
-/* ---------- Shop hero: 4 promotional banners (real collections/services, no invented discounts) ---------- */
-const BANNERS = [
-  { id: 'signature', img: '/assets/img/hero-banner.webp', pos: '72% 50%', kicker: 'Signature hampers', title: 'Teddies, roses & sweet keepsakes', cta: 'Shop all', action: 'all',
-    alt: 'A Hamperley gift box with a teddy bear, pink roses, a candle and chocolates tied with pink satin ribbon' },
-  { id: 'him', img: '/assets/img/hero-him.webp', pos: '68% 50%', kicker: 'The Gentleman’s Edit', title: 'Refined boxes, made to impress', cta: 'Shop for him', action: 'him',
-    alt: 'A black Hamperley keepsake box with a wristwatch and two fragrance bottles' },
-  { id: 'parfum', img: '/assets/img/hero-parfum.webp', pos: '70% 50%', kicker: 'Hamperley Eau de Parfum', title: 'A scent to remember', cta: 'Enquire', action: 'parfum',
-    alt: 'A Hamperley Eau de Parfum bottle in a red gift box with a satin bow and a rose' },
-  { id: 'custom', img: '/assets/img/prod-sweetheart-anniversary-hamper.webp', pos: '50% 45%', kicker: 'Made to order', title: 'A hamper designed around them', cta: 'Plan yours', action: 'custom',
-    alt: 'A plush teddy bear with a bouquet of red roses' }
-];
-const BANNER_MS = 5000;
-
-function ShopBanners({ onAction }) {
-  const [i, setI] = useState(0);
+/* ---------- Shop hero: picture banners, each linking somewhere ---------- */
+function ShopBanners({ data, onOpen }) {
+  const BANNERS = data.slides.filter((s) => s.visible !== false);
+  const BANNER_MS = Math.max(2, Number(data.seconds) || 5) * 1000;
+  const [at, setI] = useState(0);
+  const i = Math.min(at, Math.max(0, BANNERS.length - 1));
   const [paused, setPaused] = useState(false);
   const touchX = useRef(null);
   const rm = prefersReducedMotion();
   const go = (n) => setI((n + BANNERS.length) % BANNERS.length);
 
   useEffect(() => {
-    if (rm || paused) return undefined;
+    if (rm || paused || BANNERS.length < 2) return undefined;
     const t = setTimeout(() => go(i + 1), BANNER_MS);
     return () => clearTimeout(t);
   }, [i, paused, rm]);
 
   const b = BANNERS[i];
+  if (!b) return null;
   return (
     <section
       className="sb" aria-roledescription="carousel" aria-label="Featured collections"
@@ -232,15 +221,15 @@ function ShopBanners({ onAction }) {
     >
       {BANNERS.map((s, k) => (
         <figure key={s.id} className={`sb__slide${k === i ? ' is-on' : ''}`} aria-hidden={k !== i} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${BANNERS.length}`}>
-          <img src={s.img} alt={s.alt} style={{ objectPosition: s.pos }} loading={k === 0 ? 'eager' : 'lazy'} />
+          <Media media={s.media} eager={k === 0} active={k === i} />
         </figure>
       ))}
       {/* The whole banner is the link: no text overlay, the photo speaks for itself */}
-      <button type="button" className="sb__hit" onClick={() => onAction(b.action)} aria-label={`${b.kicker}: ${b.title}. ${b.cta}`} />
+      <button type="button" className="sb__hit" onClick={() => onOpen(b.link)} aria-label={b.label} />
       <div className="sb__ctrl">
         <div className="sb__dots" role="group" aria-label="Choose banner">
           {BANNERS.map((s, k) => (
-            <button key={s.id} type="button" aria-label={`Show banner ${k + 1}: ${s.kicker}`} aria-current={k === i ? 'true' : undefined} onClick={() => go(k)}>
+            <button key={s.id} type="button" aria-label={`Show banner ${k + 1}: ${s.label}`} aria-current={k === i ? 'true' : undefined} onClick={() => go(k)}>
               <span style={k === i && !paused && !rm ? { animationDuration: `${BANNER_MS}ms` } : undefined} />
             </button>
           ))}
@@ -255,6 +244,9 @@ function ShopBanners({ onAction }) {
 }
 
 export default function Shop() {
+  const version = useContentVersion();
+  const navigate = useNavigate();
+  const page = getContent().pages.shop;
   const [sp, setSp] = useSearchParams();
   const s = useMemo(() => readParams(sp), [sp]);
   const [draftPrice, setDraftPrice] = useState(null); // live slider value before it is committed to the URL
@@ -295,28 +287,26 @@ export default function Shop() {
 
   /* ---------- Filtering ---------- */
   // Products filter on the committed price (URL), not the live slider value, so the grid never flickers mid-drag.
-  const pricesInRange = (p) => p.sizes.map((id) => sizeById(id).price).filter((v) => v >= s.min && v <= s.max);
+  const pricesInRange = (p) => sizesOf(p).map((z) => z.price).filter((v) => v >= s.min && v <= s.max);
   const displayPrice = (p) => { const r = pricesInRange(p); return r.length ? Math.min(...r) : fromPrice(p); };
   const list = useMemo(() => {
-    const q = s.q.toLowerCase();
     let l = PRODUCTS.filter((p) =>
       (s.occasion === 'all' || p.occasion === s.occasion) &&
       (s.for === 'all' || p.for.includes(s.for)) &&
       pricesInRange(p).length > 0 &&
-      (!q || [p.name, p.short, occasionById(p.occasion).name, p.includes.join(' ')].join(' ').toLowerCase().includes(q)));
+      (!s.q || productMatches(p, s.q)));
     if (s.sort === 'low') l = [...l].sort((a, b) => displayPrice(a) - displayPrice(b));
     if (s.sort === 'high') l = [...l].sort((a, b) => displayPrice(b) - displayPrice(a));
     return l;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [s]);
+  }, [s, version]);
 
   const occ = s.occasion !== 'all' ? occasionById(s.occasion) : null;
   const forTxt = s.for === 'her' ? ' for her' : s.for === 'him' ? ' for him' : '';
 
   useEffect(() => {
-    setMeta(occ ? `${occ.title} | ${CONFIG.brand}` : `Shop Gift Hampers by Occasion | ${CONFIG.brand}`,
-      'Shop Hamperley gift hampers by occasion: birthday, anniversary, engagement, wedding, pregnancy and chocolate. Filter by For Her, For Him and price, then order on WhatsApp.');
-  }, [occ]);
+    setMeta(occ ? `${occ.title} | ${CONFIG.brand}` : page.seo.title, page.seo.description);
+  }, [occ, page.seo.title, page.seo.description]);
 
   useScrollAnimations(root);
 
@@ -358,58 +348,60 @@ export default function Shop() {
   const countTxt = `${list.length} ${list.length === 1 ? 'hamper' : 'hampers'}`;
   const occHasNone = occ && !PRODUCTS.some((p) => p.occasion === occ.id);
 
-  return (
-    <div ref={root}>
+  const toCatalog = () => document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+  // Banners that lead to the shop filter this page in place.
+  const openLink = (to) => {
+    const l = resolveLink(to);
+    if (!l.to) { window.open(l.href, '_blank', 'noopener'); return; }
+    const onShop = /^\/shop(\?|$)/.test(l.to);
+    navigate(l.to, { replace: onShop });
+    if (onShop) toCatalog();
+  };
+
+  /* Sections that need this page's filters; every other section type comes from the shared list. */
+  const inline = {
+    shopHero: ({ data: d }) => (
       <section className="sh" aria-labelledby="shop-title">
         <div className="wrap sh__grid">
           <div className="sh__copy">
             <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true">/</span><span>Shop</span></nav>
-            <h1 id="shop-title">Gift hampers<br /><em>made to be felt</em></h1>
-            <p>Curated, hand-wrapped hampers for every celebration. Pick an occasion, choose who it’s for and order in a few taps on WhatsApp.</p>
+            <h1 id="shop-title">{d.title1}<br /><em>{d.title2}</em></h1>
+            <p>{d.text}</p>
             <div className="sh__btns">
-              <a className="sh__btn sh__btn--dark" href="#catalog">Browse hampers</a>
-              <a className="sh__btn" href={helloWA()} target="_blank" rel="noopener noreferrer"><WhatsApp size={15} /> Order on WhatsApp</a>
+              {d.button && <a className="sh__btn sh__btn--dark" href="#catalog">{d.button}</a>}
+              {d.button2 && <SmartLink className="sh__btn" to={d.link2}>{d.link2.startsWith('whatsapp:') && <WhatsApp size={15} />} {d.button2}</SmartLink>}
             </div>
           </div>
-          <ShopBanners onAction={(a) => {
-            const toCatalog = () => document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
-            if (a === 'all') { update({ for: 'all', occasion: 'all' }); toCatalog(); }
-            else if (a === 'him') { pickFor('him'); toCatalog(); }
-            else if (a === 'parfum') window.open(waLink(`Hello ${CONFIG.brand}! I’d like to know more about the Hamperley Eau de Parfum gift box.`), '_blank', 'noopener');
-            else if (a === 'custom') window.open(waLink(`Hello ${CONFIG.brand}! I’d like a custom hamper. Here’s what I have in mind:`), '_blank', 'noopener');
-          }} />
+          <ShopBanners data={d} onOpen={openLink} />
         </div>
       </section>
-
+    ),
+    shopOccasions: ({ data: d }) => (
       <section className="section sh-cats" aria-labelledby="cat-title">
         <div className="wrap">
           <div className="cats__head">
             <div>
-              <span className="cats__label">Categories</span>
-              <h2 className="h2" id="cat-title">Shop by <em>occasion</em></h2>
+              {d.label && <span className="cats__label">{d.label}</span>}
+              <h2 className="h2" id="cat-title">{d.title} <em>{d.accent}</em></h2>
             </div>
-            <p>Tap an occasion to filter the collection below.</p>
+            <p>{d.text}</p>
           </div>
           <div className="cats__row sh-cats__row" role="group" aria-label="Filter by occasion">
-            {visibleOcc.map((o) => { const i = OCCASIONS.indexOf(o);
-              const n = PRODUCTS.filter((p) => p.occasion === o.id).length;
+            {visibleOcc.map((o) => {
               const on = s.occasion === o.id;
               return (
                 <button key={o.id} type="button" className={`cat${on ? ' is-on' : ''}`} aria-pressed={on}
-                  style={{ '--tint': ['#f3e4de', '#e3e8de', '#ebe1ec', '#efe6d8', '#dfe7ec', '#f1dcdc'][i % 6] }}
-                  onClick={() => { update({ occasion: on ? 'all' : o.id }); document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' }); }}>
-                  <span className="cat__img"><Media src={o.image} alt="" style={o.pos ? { objectPosition: o.pos } : undefined} /></span>
-                  <span className="cat__foot">
-                    <span><strong>{o.name}</strong><small>{n ? `${n} ${n === 1 ? 'hamper' : 'hampers'}` : 'Coming soon'}</small></span>
-                    <span className="cat__go" aria-hidden="true"><Arrow size={13} /></span>
-                  </span>
+                  style={{ '--tint': CAT_TINTS[OCCASIONS.indexOf(o) % 6] }}
+                  onClick={() => { update({ occasion: on ? 'all' : o.id }); toCatalog(); }}>
+                  <OccasionFace o={o} />
                 </button>
               );
             })}
           </div>
         </div>
       </section>
-
+    ),
+    shopCatalog: ({ data: d }) => (<>
       <div className="filters fx" id="catalog">
         <div className="wrap">
           <div className="fx__bar">
@@ -434,7 +426,7 @@ export default function Shop() {
 
       <section className="wrap" aria-labelledby="results-title" style={{ paddingBottom: 'var(--section)' }}>
         <div className="results-head">
-          <h2 id="results-title">{occ ? occ.name : 'All'} <em>hampers{forTxt}</em></h2>
+          <h2 id="results-title">{occ ? occ.name : d.title} <em>{d.accent}{forTxt}</em></h2>
           <p className="results-count" aria-live="polite">{countTxt}</p>
         </div>
         {chips.length > 0 && (
@@ -450,10 +442,10 @@ export default function Shop() {
           {list.length ? list.map((p) => <ProductCard key={p.slug} product={p} price={displayPrice(p)} />) : (
             <div className="empty">
               <div className="art"><GiftArt /></div>
-              <h3>{occHasNone ? `${occ.title} are being curated` : 'No hampers match these filters'}</h3>
+              <h3>{occHasNone ? `${occ.title} are being curated` : d.emptyTitle}</h3>
               <p>{occHasNone
                 ? `We’re putting the finishing touches on this collection. Message us and we’ll put together a ${occ.name.toLowerCase()} hamper for you right now.`
-                : 'Try a wider price range or a different occasion, or tell us what you have in mind and we’ll put it together.'}</p>
+                : d.emptyText}</p>
               <div className="actions">
                 {!occHasNone && <button className="btn btn--ghost" type="button" onClick={() => setSp({}, { replace: true })}>Clear filters</button>}
                 <a className="btn btn--wa" target="_blank" rel="noopener noreferrer"
@@ -462,17 +454,25 @@ export default function Shop() {
             </div>
           )}
         </div>
-
+      </section>
+    </>),
+    shopCustom: ({ data: d }) => (
+      <div className="wrap bespoke-wrap">
         <aside className="bespoke" aria-labelledby="bespoke-title" data-reveal>
           <svg className="deco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z" /></svg>
           <div>
-            <h2 id="bespoke-title">Dreaming of something <span className="script">custom?</span></h2>
-            <p>Tell us who it’s for, your budget and the moment. We’ll curate a hamper around them.</p>
+            <h2 id="bespoke-title">{d.title} <span className="script">{d.accent}</span></h2>
+            <p>{d.text}</p>
           </div>
-          <a className="btn btn--light" target="_blank" rel="noopener noreferrer" data-magnetic
-            href={waLink(`Hello ${CONFIG.brand}! I’d like a custom hamper. Here’s what I have in mind:`)}>Plan it on WhatsApp <span className="arrow"><Arrow /></span></a>
+          {d.button && <SmartLink className="btn btn--light" to={d.link} data-magnetic>{d.button} <span className="arrow"><Arrow /></span></SmartLink>}
         </aside>
-      </section>
+      </div>
+    )
+  };
+
+  return (
+    <div ref={root}>
+      <Sections list={page.sections} inline={inline} />
 
       {sheetOpen && (
         <div className="sheet is-open" role="dialog" aria-modal="true" aria-labelledby="sheet-title">

@@ -74,7 +74,7 @@ export function useScrollAnimations(scopeRef, deps = []) {
       });
       root.querySelectorAll('[data-parallax]').forEach((el) => {
         const amt = parseFloat(el.dataset.parallax) || 12;
-        gsap.fromTo(el, { yPercent: -amt / 2 }, { yPercent: amt / 2, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+        gsap.fromTo(el, { yPercent: -amt / 2 }, { yPercent: amt / 2, ease: 'none', scrollTrigger: { trigger: el.closest('section, article, figure') || el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
       });
     }, scopeRef);
     requestAnimationFrame(() => ScrollTrigger.refresh());

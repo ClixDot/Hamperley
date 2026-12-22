@@ -3,6 +3,9 @@ node_modules/
 dist/
 .vite/
 
+# Dashboard content, logins and uploads (never in git)
+/data/
+
 # Third-party design references (not ours to publish)
 designs/
 
@@ -14,3 +17,4 @@ Thumbs.db
 *.log
 .env
 .env.*
+/data/

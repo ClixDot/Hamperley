@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useSite } from './SiteContext.jsx';
 import { ArrowLeft, Arrow } from './Icons.jsx';
-import { prefersReducedMotion, waLink } from '../lib/helpers.js';
-import { CONFIG } from '../data/config.js';
+import { prefersReducedMotion } from '../lib/helpers.js';
+import Media from './Media.jsx';
+import SmartLink from './SmartLink.jsx';
+import { slideIsLive } from '../content/shared.js';
+import { isPreview } from '../content/store.js';
 import { gsap } from '../lib/anim.js';
 
 /*
@@ -11,52 +13,14 @@ import { gsap } from '../lib/anim.js';
  * so the copy sits in the calm space on the left. `theme` sets the text colour
  * to suit the photo (dark photo -> light text, light photo -> dark text).
  */
-const SLIDES = [
-  {
-    id: 'her',
-    theme: 'dark',
-    bg: '#2a1219',
-    img: '/assets/img/hero-banner.webp',
-    imgM: '/assets/img/hero-banner-m.webp',
-    pos: '78% 50%', posM: '82% 50%',
-    alt: 'A Hamperley gift box with a teddy bear, pink roses, a candle, chocolates, a bottle and a "Just for you" card, tied with a pink satin ribbon',
-    eyebrow: 'Luxury Gift Hampers',
-    l1: 'Wrapped for Her,', l2: 'Made to Delight.',
-    desc: 'Little gifts, big happiness. Hand-wrapped hampers for the people you love.',
-    cta: 'Explore Gift Hampers', to: '/shop'
-  },
-  {
-    id: 'him',
-    theme: 'light',
-    bg: '#f4ece6',
-    img: '/assets/img/hero-him.webp',
-    imgM: '/assets/img/hero-him-m.webp',
-    pos: '70% 50%', posM: '72% 50%',
-    alt: 'A black Hamperley keepsake box lined in champagne satin, holding a gold wristwatch and two fragrance bottles, with gold ribbon and baby’s breath',
-    eyebrow: 'The Gentleman’s Edit',
-    l1: 'Crafted for Him,', l2: 'Made to Impress.',
-    desc: 'Refined keepsake boxes for the man who has everything.',
-    cta: 'Shop Gifts for Him', to: '/shop?for=him'
-  },
-  {
-    id: 'parfum',
-    theme: 'dark',
-    bg: '#3a0610',
-    img: '/assets/img/hero-parfum.webp',
-    imgM: '/assets/img/hero-parfum-m.webp',
-    imgP: '/assets/img/hero-parfum-portrait.webp', // tall version for small phones (≤480px)
-    pos: '72% 50%', posM: '78% 50%',
-    alt: 'A Hamperley Eau de Parfum bottle in a red gift box with a satin bow, a heart tag, a pink rose and baby’s breath',
-    eyebrow: 'Hamperley Eau de Parfum',
-    l1: 'Scented for Her,', l2: 'Made to Linger.',
-    desc: 'A signature fragrance, ribbon-tied in our red gift box.',
-    cta: 'Enquire on WhatsApp',
-    href: () => waLink(`Hello ${CONFIG.brand}! I’d like to know more about the Hamperley Eau de Parfum gift box.`)
-  }
-];
-const INTERVAL = 7000;
+const ms = (s) => Math.max(2, Number(s.seconds) || 7) * 1000;
 
-export default function HeroBanner() {
+export default function HeroBanner({ data }) {
+  const SLIDES = data.slides.filter((s) => slideIsLive(s));
+  return SLIDES.length ? <Slider key={SLIDES.length} SLIDES={SLIDES} /> : null;
+}
+
+function Slider({ SLIDES }) {
   const { ready } = useSite();
   const root = useRef(null);
   const intro = useRef(null);
@@ -66,6 +30,10 @@ export default function HeroBanner() {
   const [paused, setPaused] = useState(false);
   const rm = prefersReducedMotion();
   const go = (n) => setIdx((n + SLIDES.length) % SLIDES.length);
+  // A video slide can stay until its video ends.
+  const [clip, setClip] = useState(false);
+  const playsThrough = clip && SLIDES[idx].fullVideo;
+  useEffect(() => { setClip(!!root.current.querySelectorAll('.hb__slide')[idx].querySelector('video')); }, [idx]);
 
   // Intro for the first slide: built paused, plays when the loader lifts.
   useLayoutEffect(() => {
@@ -73,7 +41,7 @@ export default function HeroBanner() {
     const ctx = gsap.context(() => {
       const s = root.current.querySelector('.hb__slide');
       intro.current = gsap.timeline({ paused: true, defaults: { ease: 'power4.out' } })
-        .fromTo(s.querySelector('.hb__img'), { scale: 1.12, opacity: 0 }, { scale: 1, opacity: 1, duration: 2.2, ease: 'power3.out' })
+        .fromTo(s.querySelector('.hb__img') || [], { scale: 1.12, opacity: 0 }, { scale: 1, opacity: 1, duration: 2.2, ease: 'power3.out' })
         .from(s.querySelectorAll('.hb__eyebrow, .hb__title .ln > span, .hb__desc, .hb__actions'), { yPercent: 70, opacity: 0, duration: 1.2, stagger: 0.12 }, 0.4)
         .from(s.querySelector('.hb__rule'), { scaleX: 0, transformOrigin: 'left', duration: 1.1, ease: 'power3.inOut' }, 0.9)
         .from('.hb__ctrl', { opacity: 0, duration: 0.8 }, 1.2);
@@ -91,7 +59,7 @@ export default function HeroBanner() {
     slides.forEach((s, i) => {
       if (i === idx) {
         gsap.to(s, { autoAlpha: 1, duration: 1.2, ease: 'power2.inOut' });
-        gsap.fromTo(s.querySelector('.hb__img'), { scale: 1.1 }, { scale: 1, duration: INTERVAL / 1000 + 1, ease: 'power1.out' });
+        gsap.fromTo(s.querySelector('.hb__img') || [], { scale: 1.1 }, { scale: 1, duration: ms(SLIDES[i]) / 1000 + 1, ease: 'power1.out' });
         gsap.fromTo(s.querySelectorAll('.hb__eyebrow, .hb__title .ln > span, .hb__desc, .hb__actions'), { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, stagger: 0.1, delay: 0.35, ease: 'power4.out' });
         gsap.fromTo(s.querySelector('.hb__rule'), { scaleX: 0 }, { scaleX: 1, transformOrigin: 'left', duration: 1, delay: 0.6, ease: 'power3.inOut' });
       } else {
@@ -102,10 +70,22 @@ export default function HeroBanner() {
 
   // Autoplay — off with reduced motion, paused on hover or keyboard focus.
   useEffect(() => {
-    if (rm || paused || !ready) return undefined;
-    const t = setTimeout(() => go(idx + 1), INTERVAL);
+    if (rm || paused || !ready || SLIDES.length < 2) return undefined;
+    const t = setTimeout(() => {
+      // A playing video moves on by itself; a blocked or broken one must not hold the slider.
+      const v = playsThrough && root.current?.querySelectorAll('.hb__slide')[idx].querySelector('video');
+      if (!v || v.paused || v.readyState < 2) go(idx + 1);
+    }, ms(SLIDES[idx]));
     return () => clearTimeout(t);
-  }, [idx, paused, rm, ready]);
+  }, [idx, paused, rm, ready, playsThrough]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The dashboard preview shows the slide being edited.
+  useEffect(() => {
+    if (!isPreview) return undefined;
+    const on = (e) => { const i = SLIDES.findIndex((s) => s.id === e.detail.id); if (i >= 0) setIdx(i); };
+    window.addEventListener('hp:slide', on);
+    return () => window.removeEventListener('hp:slide', on);
+  });
 
   const theme = SLIDES[idx].theme;
   // Tell the page whether the visible slide is light, so the liquid-glass navbar can switch its text colour.
@@ -138,36 +118,34 @@ export default function HeroBanner() {
           return (
             <div
               key={s.id}
-              className={`hb__slide hb__slide--${s.theme} hb__slide--${s.id}`}
+              className={`hb__slide hb__slide--${s.theme}${s.media?.phone ? ' hb__slide--tall' : ''}`}
               role="group"
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${SLIDES.length}`}
               aria-hidden={i !== idx}
               inert={i !== idx ? true : undefined}
-              style={{ opacity: i === 0 ? 1 : 0, visibility: i === 0 ? 'visible' : 'hidden', '--slide-bg': s.bg }}
+              style={{ ...(rm ? { opacity: i === idx ? 1 : 0, visibility: i === idx ? 'visible' : 'hidden' } : { opacity: i === 0 ? 1 : 0, visibility: i === 0 ? 'visible' : 'hidden' }), '--slide-bg': s.bg, ...(s.accent ? { '--slide-accent': s.accent } : {}) }}
             >
-              <picture className="hb__media">
-                {s.imgP && <source media="(max-width: 480px)" srcSet={s.imgP} />}
-                <source media="(max-width: 900px)" srcSet={s.imgM} />
-                <img
+              <div className="hb__media">
+                <Media
                   className="hb__img"
-                  src={s.img}
-                  alt={s.alt}
-                  style={{ '--pos': s.pos, '--pos-m': s.posM }}
-                  {...(i === 0 ? { fetchPriority: 'high' } : { loading: 'lazy' })}
+                  media={s.media}
+                  eager={i === 0}
+                  active={i === idx && !rm}
+                  loop={!s.fullVideo || SLIDES.length < 2}
+                  onEnded={s.fullVideo && SLIDES.length > 1 ? () => go(idx + 1) : undefined}
+                  {...(i === 0 ? { fetchPriority: 'high' } : {})}
                 />
-              </picture>
+              </div>
               <div className="wrap hb__content">
                 <Title className="hb__title">
-                  <span className="ln"><span>{s.l1}</span></span>
-                  <span className="ln"><span className="hb__serif">{s.l2}</span></span>
+                  <span className="ln"><span>{s.title1}</span></span>
+                  <span className="ln"><span className="hb__serif">{s.title2}</span></span>
                 </Title>
                 <span className="hb__rule" aria-hidden="true" />
-                <p className="hb__desc">{s.desc}</p>
+                <p className="hb__desc">{s.text}</p>
                 <div className="hb__actions">
-                  {s.href
-                    ? <a className={`btn-outline${s.theme === 'dark' ? ' btn-outline--light' : ''}`} href={s.href()} target="_blank" rel="noopener noreferrer" data-magnetic>{s.cta}</a>
-                    : <Link className={`btn-outline${s.theme === 'dark' ? ' btn-outline--light' : ''}`} to={s.to} data-magnetic>{s.cta}</Link>}
+                  {s.button && <SmartLink className={`btn-outline${s.theme === 'dark' ? ' btn-outline--light' : ''}`} to={s.link} data-magnetic>{s.button}</SmartLink>}
                 </div>
               </div>
             </div>
@@ -175,17 +153,17 @@ export default function HeroBanner() {
         })}
       </div>
 
-      <div className="wrap hb__ctrl">
+      {SLIDES.length > 1 && <div className="wrap hb__ctrl">
         <div className="hb__dots" role="group" aria-label="Choose slide">
           {SLIDES.map((s, i) => (
-            <button key={s.id} type="button" aria-label={`Show slide ${i + 1}: ${s.eyebrow}`} aria-current={i === idx ? 'true' : undefined} onClick={() => go(i)} />
+            <button key={s.id} type="button" aria-label={`Show slide ${i + 1}: ${s.title1} ${s.title2}`} aria-current={i === idx ? 'true' : undefined} onClick={() => go(i)} />
           ))}
         </div>
         <div className="hb__arrows">
           <button type="button" aria-label="Previous slide" onClick={() => go(idx - 1)}><ArrowLeft /></button>
           <button type="button" aria-label="Next slide" onClick={() => go(idx + 1)}><Arrow size={16} /></button>
         </div>
-      </div>
+      </div>}
     </section>
   );
 }

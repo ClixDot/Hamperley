@@ -1,9 +1,11 @@
+import { cdn } from '../content/shared.js';
 import { useEffect, useRef, useState } from 'react';
 import { useSite } from './SiteContext.jsx';
 import { Close, Arrow, Info, WhatsApp } from './Icons.jsx';
 import { CONFIG } from '../data/config.js';
-import { productBySlug, sizeById, occasionById, forLabel, inr, waLink, prefersReducedMotion, tierContent } from '../lib/helpers.js';
+import { productBySlug, sizeOf, sizesOf, defaultSize, occasionById, forLabel, inr, waLink, prefersReducedMotion } from '../lib/helpers.js';
 import { gsap } from '../lib/anim.js';
+import { thumbOf } from './Media.jsx';
 
 const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 const fmtDate = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
@@ -16,15 +18,15 @@ function validPhone(v) {
 
 /** Builds the prefilled WhatsApp message from the product and the customer's details. */
 export function buildMessage(p, f) {
-  const sz = sizeById(f.size);
+  const sz = sizeOf(p, f.size);
   const link = `${window.location.origin}/shop/${p.slug}`;
   return [
-    `Hello ${CONFIG.brand}! I’d like to place an order request.`,
+    CONFIG.messages.orderIntro,
     '',
     `*Product:* ${p.name}`,
     `*Occasion:* ${occasionById(p.occasion).title} (${forLabel(p)})`,
     `*Size:* ${sz.label}, from ${inr(sz.price)}`,
-    `*Includes (${sz.label}):* ${tierContent(p, f.size).includes.join(', ')}`,
+    `*Includes (${sz.label}):* ${sz.includes.join(', ')}`,
     `*Quantity:* ${f.qty}`,
     `*Estimated total:* from ${inr(sz.price * f.qty)}`,
     `*Product link:* ${link}`,
@@ -36,7 +38,7 @@ export function buildMessage(p, f) {
     f.message ? `\n*Gift message:*\n${f.message}` : null,
     f.notes ? `\n*Special instructions:*\n${f.notes}` : null,
     '',
-    'Please confirm availability, the final price and delivery. Thank you!'
+    CONFIG.messages.orderOutro
   ].filter((l) => l !== null).join('\n');
 }
 
@@ -63,7 +65,7 @@ export default function OrderModal() {
     setErrors({});
     setForm((prev) => ({
       name: prev?.name || '', phone: prev?.phone || '', location: prev?.location || '', date: prev?.date || '', notes: '',
-      size: order.preset.size || product.sizes[0],
+      size: order.preset.size || defaultSize(product),
       qty: order.preset.qty || 1,
       message: order.preset.message || ''
     }));
@@ -120,7 +122,7 @@ export default function OrderModal() {
     setStep(2);
   };
 
-  const sz = sizeById(form.size);
+  const sz = sizeOf(product, form.size);
   const occ = occasionById(product.occasion);
   const message = step >= 2 ? buildMessage(product, form) : '';
   const Field = ({ name, label, req, err, full, children }) => (
@@ -149,7 +151,7 @@ export default function OrderModal() {
         <div className="modal__body" ref={body}>
           {step < 3 && (
             <div className="order-product">
-              {product.images[0] ? <img src={product.images[0]} alt="" /> : <span className="ph" style={{ background: 'var(--blush-2)' }} />}
+              {thumbOf(product.media[0]) ? <img src={cdn(thumbOf(product.media[0]), 320)} alt="" /> : <span className="ph" style={{ background: 'var(--blush-2)' }} />}
               <div><strong>{product.name}</strong><span>{occ.title} · {forLabel(product)} · {sz.label} from {inr(sz.price)}</span></div>
             </div>
           )}
@@ -158,7 +160,7 @@ export default function OrderModal() {
             <form id="order-form" className="form-grid" noValidate onSubmit={submitDetails}>
               {Field({ name: 'size', label: 'Hamper size', req: true, full: true, children: (
                 <select {...aria('size')} value={form.size} onChange={set('size')}>
-                  {product.sizes.map((id) => { const s = sizeById(id); return <option key={id} value={id}>{s.label}: from {inr(s.price)}</option>; })}
+                  {sizesOf(product).map((s) => <option key={s.id} value={s.id}>{s.label}: from {inr(s.price)}</option>)}
                 </select>) })}
               {Field({ name: 'name', label: 'Your name', req: true, err: 'Please tell us your name.', children: (
                 <input {...aria('name')} autoComplete="name" maxLength={60} value={form.name} onChange={set('name')} required />) })}

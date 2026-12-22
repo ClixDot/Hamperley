@@ -1,12 +1,13 @@
+import { cdn } from '../content/shared.js';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard.jsx';
-import Media from '../components/Media.jsx';
+import Media, { thumbOf } from '../components/Media.jsx';
 import { Arrow, GiftArt, WhatsApp } from '../components/Icons.jsx';
 import { useSite } from '../components/SiteContext.jsx';
 import { CONFIG } from '../data/config.js';
 import { PRODUCTS } from '../data/products.js';
-import { productBySlug, occasionById, sizeById, forLabel, fromPrice, inr, waLink, helloWA, setMeta, prefersReducedMotion, tierContent } from '../lib/helpers.js';
+import { productBySlug, occasionById, sizeOf, sizesOf, defaultSize, forLabel, fromPrice, inr, waLink, helloWA, setMeta, prefersReducedMotion } from '../lib/helpers.js';
 import { gsap, useScrollAnimations } from '../lib/anim.js';
 
 
@@ -27,7 +28,7 @@ function Gallery({ product, label }) {
   const [current, setCurrent] = useState(0);
   const [zoom, setZoom] = useState(false);
   const [origin, setOrigin] = useState('50% 50%');
-  const imgs = product.images;
+  const imgs = product.media;
   const fine = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
   const track = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -44,13 +45,13 @@ function Gallery({ product, label }) {
         onPointerMove={fine ? track : undefined}
         onClick={fine ? undefined : (e) => { track(e); setZoom((z) => !z); }}
       >
-        {imgs[current] ? <Media src={imgs[current]} alt={product.name} eager width="800" height="840" /> : <GiftArt label={label} />}
+        {imgs[current] ? <Media media={imgs[current]} alt={product.name} eager /> : <GiftArt label={label} />}
       </div>
       {multi && (
         <div className="gallery__thumbs" role="group" aria-label="Product images">
-          {imgs.map((src, i) => (
-            <button key={src + i} type="button" aria-label={`Show image ${i + 1}`} aria-current={i === current ? 'true' : undefined} onClick={() => setCurrent(i)}>
-              <img src={src} alt="" />
+          {imgs.map((m, i) => (
+            <button key={i} type="button" aria-label={`Show image ${i + 1}`} aria-current={i === current ? 'true' : undefined} onClick={() => setCurrent(i)}>
+              <img src={cdn(thumbOf(m), 320)} alt="" />
             </button>
           ))}
         </div>
@@ -72,7 +73,7 @@ function ProductView({ slug }) {
   const radioKeys = useRadioKeys();
   const root = useRef(null);
   const priceEl = useRef(null);
-  const [size, setSize] = useState(() => (p ? (p.sizes.includes('signature') ? 'signature' : p.sizes[0]) : null));
+  const [size, setSize] = useState(() => (p ? defaultSize(p) : null));
   const [qty, setQty] = useState(1);
   const [message, setMessage] = useState('');
 
@@ -90,7 +91,7 @@ function ProductView({ slug }) {
     introDone.current = slug;
     const ctx = gsap.context(() => {
       gsap.from('.gallery__main', { clipPath: 'inset(0 0 100% 0 round 44px)', duration: 1.3, ease: 'power4.inOut' });
-      gsap.from('.gallery__main img', { scale: 1.3, duration: 1.8, ease: 'power3.out' });
+      gsap.from('.gallery__main :is(img, video)', { scale: 1.3, duration: 1.8, ease: 'power3.out' });
       gsap.from('.pdp__info > *', { y: 30, opacity: 0, duration: 0.9, stagger: 0.06, ease: 'power3.out', delay: 0.2 });
     }, root);
     return () => ctx.revert();
@@ -118,7 +119,7 @@ function ProductView({ slug }) {
   }
 
   const o = occasionById(p.occasion);
-  const sz = sizeById(size) || sizeById(p.sizes[0]);
+  const sz = sizeOf(p, size);
   const related = PRODUCTS.filter((x) => x.slug !== p.slug && (x.occasion === p.occasion || x.for.some((f) => p.for.includes(f)))).slice(0, 3);
   const setQ = (v) => setQty(Math.max(1, Math.min(50, v || 1)));
 
@@ -139,15 +140,16 @@ function ProductView({ slug }) {
           <h1 id="pdp-title">{p.name}</h1>
           <div className="pdp__price">
             <span className="price-tag" ref={priceEl}>{inr(sz.price)}</span>
-            <span className="muted">starting price · confirmed on WhatsApp</span>
+            {sz.was && <s className="muted">{inr(sz.was)}</s>}
+            <span className="muted">{p.soldOut ? 'sold out for now' : 'starting price · confirmed on WhatsApp'}</span>
           </div>
-          <p className="pdp__desc"><span className="tier-swap" key={size}>{tierContent(p, size).description}</span></p>
+          <p className="pdp__desc"><span className="tier-swap" key={size}>{sz.description}</span></p>
 
           <div className="pdp__block">
             <span className="filters__label" id="size-label">Choose a size</span>
             <div className="sizes" role="radiogroup" aria-labelledby="size-label" onKeyDown={radioKeys}>
-              {p.sizes.map((id) => {
-                const s = sizeById(id);
+              {sizesOf(p).map((s) => {
+                const id = s.id;
                 return (
                   <button key={id} className="size" type="button" role="radio" aria-checked={id === size} tabIndex={id === size ? 0 : -1} onClick={() => pickSize(id)}>
                     <strong>{s.label}</strong><span>from {inr(s.price)}</span><br /><span>{s.note}</span>
@@ -159,7 +161,7 @@ function ProductView({ slug }) {
 
           <div className="pdp__block">
             <span className="filters__label">What’s inside</span>
-            <ul className="includes tier-list" key={size} aria-live="polite">{tierContent(p, size).includes.map((i, n) => <li key={i} style={{ animationDelay: `${n * 45}ms` }}>{i}</li>)}</ul>
+            <ul className="includes tier-list" key={size} aria-live="polite">{sz.includes.map((i, n) => <li key={i} style={{ animationDelay: `${n * 45}ms` }}>{i}</li>)}</ul>
           </div>
 
 
@@ -180,8 +182,8 @@ function ProductView({ slug }) {
           </div>
 
           <div className="pdp__cta">
-            <button className="btn btn--wa" type="button" data-magnetic onClick={() => openOrder(p.slug, { size, qty, message: message.trim() })}>
-              <WhatsApp size={20} /> Order via WhatsApp
+            <button className="btn btn--wa" type="button" data-magnetic disabled={p.soldOut} onClick={() => openOrder(p.slug, { size, qty, message: message.trim() })}>
+              {p.soldOut ? 'Sold out for now' : <><WhatsApp size={20} /> Order via WhatsApp</>}
             </button>
             <a className="btn btn--ghost" href={waLink(`Hello ${CONFIG.brand}! I have a question about the ${p.name}.`)} target="_blank" rel="noopener noreferrer">Ask a question</a>
           </div>
